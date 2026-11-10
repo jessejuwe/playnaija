@@ -93,39 +93,38 @@ function LivePage() {
   }, [host, code, lobby.timerSec, seats])
 
   return (
-    <div style={{ display: 'grid', gap: '1rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-        <h1 className="pn-title">{m.cards.live}</h1>
+    <div className="pn-play-page" style={{ display: 'grid', gap: '0.65rem' }}>
+      <div className="pn-page-head" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div>
+          <h1 className="pn-title" style={{ margin: 0 }}>
+            {m.cards.live}
+          </h1>
+          <p className="pn-muted" style={{ margin: 0, fontSize: '0.82rem' }}>
+            {code} · {lobby.timerSec}s
+            {conn === 'live' ? ' · live' : conn === 'connecting' ? ' · …' : ' · local'}
+          </p>
+        </div>
         <Link to="/lobby" search={{ code }}>
           <Button variant="ghost">{m.lobby.title}</Button>
         </Link>
       </div>
-      <div className="pn-panel">
-        <div className="pn-label">
-          Room {code} · timer {lobby.timerSec}s
-        </div>
-        <p className="pn-muted">
-          {conn === 'live' && `PartyServer · ${host}`}
-          {conn === 'connecting' && `Connecting (${host})…`}
-          {conn === 'fallback' &&
-            'Local stall-holders — set VITE_PARTY_HOST + wrangler for realtime.'}
-        </p>
-        <div className="pn-grid" style={{ marginTop: 8 }}>
-          {Array.from({ length: 4 }).map((_, i) => {
-            const seat = seats[i]
-            return (
-              <Seat key={i} label={`Seat ${i + 1}`} occupied={!!seat} isBot={seat?.isBot}>
-                {seat?.name}
-              </Seat>
-            )
-          })}
-        </div>
-        {!playing && (
+      {!playing && (
+        <div className="pn-panel">
+          <div className="pn-grid">
+            {Array.from({ length: 4 }).map((_, i) => {
+              const seat = seats[i]
+              return (
+                <Seat key={i} label={`Seat ${i + 1}`} occupied={!!seat} isBot={seat?.isBot}>
+                  {seat?.name}
+                </Seat>
+              )
+            })}
+          </div>
           <Button type="button" style={{ marginTop: 12 }} onClick={() => setPlaying(true)}>
             Deal table
           </Button>
-        )}
-      </div>
+        </div>
+      )}
       {playing && (
         <CardsTable
           seed={`live-${code}`}

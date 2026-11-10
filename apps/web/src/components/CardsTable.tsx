@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react'
 import {
   botChoose,
   createGame,
@@ -6,6 +13,7 @@ import {
   legalMoves,
   playCard,
   scoreRun,
+  type Card,
   type GameState,
   type Move,
   type Shape,
@@ -18,6 +26,8 @@ import { useI18n } from '#/lib/i18n'
 import { haptic } from '#/lib/haptics'
 import { playLose, playSlap, playSpecial, playWin } from '#/lib/sound'
 import { whatsappShare } from '#/lib/share'
+
+const TURN_MS = 30_000
 
 export function CardsTable({
   seed,
@@ -44,20 +54,23 @@ export function CardsTable({
   )
   const [state, setState] = useState(() => createGame(players, seed))
   const [shake, setShake] = useState(false)
-  const [flash, setFlash] = useState<string | null>(null)
   const [rejectPulse, setRejectPulse] = useState(false)
   const [wildShape, setWildShape] = useState<Shape>('circle')
-  const [logLines, setLogLines] = useState<string[]>([])
+  const [eventText, setEventText] = useState<string | null>(null)
+  const [eventAccent, setEventAccent] = useState<'you' | 'opp' | 'special' | null>(null)
+  const [turnLeft, setTurnLeft] = useState(1)
   const finishedRef = useRef(false)
   const dropZoneRef = useRef<HTMLDivElement>(null)
   const wildShapeRef = useRef(wildShape)
   const stateRef = useRef(state)
+  const turnStarted = useRef(0)
   wildShapeRef.current = wildShape
   stateRef.current = state
 
   useEffect(() => {
     finishedRef.current = false
-    setLogLines([])
+    setEventText(null)
+    setEventAccent(null)
     setState(createGame(players, seed))
   }, [seed, players])
 
@@ -69,6 +82,26 @@ export function CardsTable({
   const top = state.discard[state.discard.length - 1]!
   const callShape = state.requiredShape ?? (top.shape === 'wild' ? wildShape : top.shape)
 
+  // Soft turn timer bar — resets each time it becomes your turn.
+  useEffect(() => {
+    if (!yourTurn || state.winnerId) {
+      setTurnLeft(1)
+      return
+    }
+    turnStarted.current = performance.now()
+    setTurnLeft(1)
+    const id = window.setInterval(() => {
+      const elapsed = performance.now() - turnStarted.current
+      setTurnLeft(Math.max(0, 1 - elapsed / TURN_MS))
+    }, 100)
+    return () => window.clearInterval(id)
+  }, [yourTurn, state.currentPlayer, state.winnerId, state.moveLog.length])
+
+  function pushEvent(text: string, accent: 'you' | 'opp' | 'special' = 'you') {
+    setEventText(text)
+    setEventAccent(accent)
+  }
+
   useEffect(() => {
     if (state.winnerId) {
       if (!finishedRef.current) {
@@ -77,9 +110,11 @@ export function CardsTable({
         if (won) {
           playWin()
           haptic([20, 40, 20])
+          pushEvent(m.cards.youWin, 'you')
         } else {
           playLose()
           haptic(40)
+          pushEvent(m.cards.youLose, 'opp')
         }
         onFinished?.({ score: scoreRun(state, 'you'), moves: state.moveLog, state, won })
       }
@@ -89,30 +124,32 @@ export function CardsTable({
     if (!cur?.isBot) return
     const t = setTimeout(() => {
       const move = botChoose(state, cur.id)
-      setState((s) => {
-        if (move.type === 'play') {
-          playSlap()
-          const next = playCard(s, move.playerId, move.cardId, move.chosenShape)
-          const played = next.discard[next.discard.length - 1]!
-          setLogLines((lines) =>
-            [`${cur.name} played ${played.number} ${shapeLabel(played.shape)}`, ...lines].slice(0, 4),
-          )
-          return next
-        }
-        setLogLines((lines) => [`${cur.name} · ${m.cards.goToMarket}`, ...lines].slice(0, 4))
-        return drawCard(s, move.playerId, move.count)
-      })
-    }, 500)
+      if (move.type === 'play') {
+        playSlap()
+        const next = playCard(state, move.playerId, move.cardId, move.chosenShape)
+        const played = next.discard[next.discard.length - 1]!
+        const special = played.special ? specialLabel(played.special) : null
+        pushEvent(
+          special
+            ? `${cur.name} played ${special}`
+            : `${cur.name} played ${played.number} ${shapeLabel(played.shape)}`,
+          special ? 'special' : 'opp',
+        )
+        setState(next)
+        return
+      }
+      pushEvent(`${cur.name} · ${m.cards.goToMarket}`, 'opp')
+      setState(drawCard(state, move.playerId, move.count))
+    }, 480)
     return () => clearTimeout(t)
-  }, [state, onFinished, m.cards.goToMarket])
+  }, [state, onFinished, m])
 
   const burst = useCallback(
-    (kind: string) => {
-      setFlash(kind)
+    (kind: string, bubble: string) => {
+      pushEvent(bubble, 'special')
       playSpecial()
       haptic([10, 30, 10])
       onSpecial?.(kind)
-      setTimeout(() => setFlash(null), 700)
     },
     [onSpecial],
   )
@@ -129,12 +166,19 @@ export function CardsTable({
       haptic(8)
       if (card.special === 'pick2') {
         setShake(true)
-        burst(m.cards.shoutPickTwo)
-        setTimeout(() => setShake(false), 320)
-      } else if (card.special === 'hold') burst(m.cards.shoutHold)
-      else if (card.special === 'suspension') burst(m.cards.shoutSuspend)
-      else if (card.special === 'market') burst(m.cards.shoutMarket)
-      else if (card.special === 'wild20') burst(m.cards.shoutWild)
+        burst(m.cards.shoutPickTwo, 'You played Pick Two')
+        setTimeout(() => setShake(false), 280)
+      } else if (card.special === 'hold') {
+        burst(m.cards.shoutHold, 'You played Hold On')
+      } else if (card.special === 'suspension') {
+        burst(m.cards.shoutSuspend, 'You played Suspension')
+      } else if (card.special === 'market') {
+        burst(m.cards.shoutMarket, 'You played General Market')
+      } else if (card.special === 'wild20') {
+        burst(m.cards.shoutWild, `You played Whot 20 · ${shapeLabel(wildShapeRef.current)}`)
+      } else {
+        pushEvent(`You played ${card.number} ${shapeLabel(card.shape)}`, 'you')
+      }
 
       const next = playCard(
         s,
@@ -144,9 +188,6 @@ export function CardsTable({
       )
       stateRef.current = next
       setState(next)
-      setLogLines((lines) =>
-        [`You played ${card.number} ${shapeLabel(card.shape)}`, ...lines].slice(0, 4),
-      )
     },
     [
       burst,
@@ -161,7 +202,7 @@ export function CardsTable({
   function goMarket() {
     if (!yourTurn) return
     haptic(6)
-    setLogLines((lines) => [`You · ${m.cards.goToMarket}`, ...lines].slice(0, 4))
+    pushEvent(`You · ${m.cards.goToMarket}`, 'you')
     setState((s) => drawCard(s, 'you'))
   }
 
@@ -192,6 +233,14 @@ export function CardsTable({
           ? m.cards.live
           : m.cards.quick)
 
+  const turnLabel = state.winnerId
+    ? state.winnerId === 'you'
+      ? m.cards.youWin
+      : m.cards.youLose
+    : yourTurn
+      ? m.cards.yourTurn
+      : `${opp.name}…`
+
   return (
     <div
       className={[
@@ -199,20 +248,20 @@ export function CardsTable({
         shake ? 'pn-shake' : '',
         dragging ? 'is-dragging-card' : '',
         rejectPulse ? 'is-reject' : '',
+        yourTurn ? 'is-your-turn' : '',
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      <div className="pn-felt-top">
-        <div className="pn-opp" title={`Opponent · ${opp.name}`}>
+      {/* Sparse top chrome */}
+      <div className="pn-felt-chrome">
+        <div className="pn-felt-chrome-left" title={`Opponent · ${opp.name}`}>
           <div className="pn-opp-avatar" aria-hidden>
             {opp.name.slice(0, 1)}
           </div>
-          <div>
-            <div className="pn-opp-name">{opp.name}</div>
-            <div className="pn-opp-meta">{modeLabel}</div>
-          </div>
+          <div className="pn-opp-name">{opp.name}</div>
         </div>
+        <div className="pn-felt-chrome-goal">{modeLabel}</div>
         <div
           className="pn-opp-hand"
           title={`${opp.name} has ${opp.hand.length} cards`}
@@ -223,156 +272,179 @@ export function CardsTable({
         </div>
       </div>
 
-      {flash && (
-        <div className="pn-special-banner" role="status">
-          {flash}
-        </div>
-      )}
-
-      <div className="pn-felt-center">
-        <button
-          type="button"
-          className="pn-pile pn-pile-market"
-          disabled={!yourTurn}
-          onClick={goMarket}
-          aria-label={m.cards.goToMarket}
-        >
-          <WhotCardBack count={state.deck.length} />
-          <span className="pn-pile-hint">{m.cards.goToMarket}</span>
-        </button>
-
-        <div
-          ref={dropZoneRef}
-          className={[
-            'pn-drop-zone',
-            dragging ? 'is-armed' : '',
-            overDrop ? 'is-over' : '',
-            rejectPulse ? 'is-reject' : '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-          aria-label={`Discard ${top.shape} ${top.number}. Drop a legal card here.`}
-        >
-          <div className="pn-pile pn-pile-discard">
-            <WhotCardFace card={top} disabled compact={false} />
-          </div>
-          <span className="pn-drop-hint">{dragging ? (overDrop ? 'Drop to play' : 'Drop here') : 'Play here'}</span>
-        </div>
-      </div>
-
-      <div className="pn-turn-row">
-        {yourTurn ? (
-          <span className="pn-turn-pill">{m.cards.yourTurn}</span>
-        ) : state.winnerId ? (
-          <span className="pn-turn-pill is-done">
-            {state.winnerId === 'you' ? m.cards.youWin : m.cards.youLose}
-          </span>
-        ) : (
-          <span className="pn-turn-pill is-wait">{opp.name}…</span>
-        )}
-        <span className="pn-call-pill">● {shapeLabel(callShape)}</span>
-      </div>
-
-      <ul className="pn-move-log" aria-live="polite">
-        {logLines.map((line, i) => (
-          <li key={`${line}-${i}`}>{line}</li>
-        ))}
-      </ul>
-
-      <div
-        className="pn-hand-fan"
-        style={{ '--fan-n': you.hand.length } as React.CSSProperties}
-        aria-label="Your hand — drag legal cards to discard, or tap"
-      >
-        {you.hand.map((c, i) => {
-          const ok = yourTurn && legalIds.has(c.id)
-          const isGhost = drag?.cardId === c.id && drag.active
-          const mid = (you.hand.length - 1) / 2
-          const fanI = i - mid
-          return (
-            <div
-              key={c.id}
-              className="pn-hand-slot"
-              style={{ '--fan-i': fanI, zIndex: ok ? 40 + i : 10 + i } as React.CSSProperties}
-            >
-              <WhotCardFace
-                card={c}
-                legal={ok}
-                raised={ok && !dragging}
-                disabled={!ok}
-                ghost={isGhost}
-                onPointerDown={ok ? (e) => onPointerDown(c.id, e) : undefined}
-                onPointerMove={ok ? onPointerMove : undefined}
-                onPointerUp={ok ? onPointerUp : undefined}
-                onPointerCancel={ok ? onPointerCancel : undefined}
-                onClick={() => playYourCard(c.id)}
-              />
-            </div>
-          )
-        })}
-      </div>
-
-      {drag && dragCard && (
-        <div
-          className={`pn-drag-layer ${drag.active ? 'is-active' : 'is-snap'}`}
-          style={{
-            transform: `translate3d(${drag.x}px, ${drag.y}px, 0)`,
-            width: drag.width,
-            height: drag.height,
-          }}
-          aria-hidden
-        >
-          <WhotCardFace card={dragCard} legal raised dragging />
-        </div>
-      )}
-
-      {!state.winnerId && (
-        <div className="pn-market-cta">
-          <Button
+      {/* Board: piles + event bubble */}
+      <div className="pn-felt-board">
+        <div className="pn-felt-center">
+          <button
             type="button"
-            className="pn-market-btn"
+            className="pn-pile pn-pile-market"
             disabled={!yourTurn}
             onClick={goMarket}
+            aria-label={m.cards.goToMarket}
           >
-            {m.cards.goToMarket}
-          </Button>
-          {yourTurn && legal.some((c) => c.special === 'wild20') && (
-            <label className="pn-label" style={{ marginTop: 8 }}>
-              {m.cards.wildShape}{' '}
-              <select
-                value={wildShape}
-                onChange={(e) => setWildShape(e.target.value as Shape)}
-              >
-                {(['circle', 'triangle', 'cross', 'square', 'star'] as Shape[]).map((s) => (
-                  <option key={s} value={s}>
-                    {shapeLabel(s)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {yourTurn && (
-            <p className="pn-drag-tip">Drag a lit card onto the discard — or tap it.</p>
-          )}
-        </div>
-      )}
+            <WhotCardBack count={state.deck.length} />
+          </button>
 
-      {state.winnerId && (
-        <div className="pn-felt-footer">
-          <strong>{scoreRun(state, 'you')} pts</strong>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() =>
-              whatsappShare(
-                `PlayNaija ${mode} score: ${scoreRun(state, 'you')} (seed ${seed}) — beat that!`,
-              )
-            }
+          <div
+            ref={dropZoneRef}
+            className={[
+              'pn-drop-zone',
+              dragging ? 'is-armed' : '',
+              overDrop ? 'is-over' : '',
+              rejectPulse ? 'is-reject' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            aria-label={`Discard ${top.shape} ${top.number}. Drop a legal card here.`}
           >
-            {m.cards.share}
-          </Button>
+            <div className="pn-pile pn-pile-discard">
+              <WhotCardFace card={top} disabled compact={false} />
+            </div>
+          </div>
         </div>
-      )}
+
+        <div
+          className={`pn-event-bubble ${eventText ? 'is-live' : ''} ${eventAccent ? `is-${eventAccent}` : ''}`}
+          role="status"
+          aria-live="polite"
+        >
+          {eventText ?? `Call · ${shapeLabel(callShape)}`}
+        </div>
+      </div>
+
+      {/* Thumb zone */}
+      <div className="pn-felt-thumb">
+        <div className="pn-turn-dock">
+          <div className="pn-turn-timer" aria-hidden>
+            <span
+              className={`pn-turn-timer-fill ${yourTurn ? 'is-active' : ''}`}
+              style={{ transform: `scaleX(${yourTurn ? turnLeft : 0})` }}
+            />
+          </div>
+          <div className="pn-turn-dock-row">
+            <span className="pn-call-chip">● {shapeLabel(callShape)}</span>
+            <span
+              className={[
+                'pn-turn-badge',
+                yourTurn ? 'is-you' : '',
+                state.winnerId ? 'is-done' : '',
+                !yourTurn && !state.winnerId ? 'is-wait' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
+              {turnLabel}
+            </span>
+          </div>
+        </div>
+
+        <div
+          className="pn-hand-fan"
+          style={{ '--fan-n': you.hand.length } as CSSProperties}
+          aria-label="Your hand — drag legal cards to discard, or tap"
+        >
+          {you.hand.map((c, i) => {
+            const ok = yourTurn && legalIds.has(c.id)
+            const isGhost = drag?.cardId === c.id && drag.active
+            const mid = (you.hand.length - 1) / 2
+            const fanI = i - mid
+            return (
+              <div
+                key={c.id}
+                className="pn-hand-slot"
+                style={{ '--fan-i': fanI, zIndex: ok ? 40 + i : 10 + i } as CSSProperties}
+              >
+                <WhotCardFace
+                  card={c}
+                  legal={ok}
+                  raised={ok && !dragging}
+                  disabled={!ok}
+                  ghost={isGhost}
+                  onPointerDown={ok ? (e) => onPointerDown(c.id, e) : undefined}
+                  onPointerMove={ok ? onPointerMove : undefined}
+                  onPointerUp={ok ? onPointerUp : undefined}
+                  onPointerCancel={ok ? onPointerCancel : undefined}
+                  onClick={() => playYourCard(c.id)}
+                />
+              </div>
+            )
+          })}
+        </div>
+
+        {drag && dragCard && (
+          <div
+            className={`pn-drag-layer ${drag.active ? 'is-active' : 'is-snap'}`}
+            style={{
+              transform: `translate3d(${drag.x}px, ${drag.y}px, 0)`,
+              width: drag.width,
+              height: drag.height,
+            }}
+            aria-hidden
+          >
+            <WhotCardFace card={dragCard} legal raised dragging />
+          </div>
+        )}
+
+        {!state.winnerId ? (
+          <div className="pn-thumb-cta">
+            <Button
+              type="button"
+              className="pn-market-btn"
+              disabled={!yourTurn}
+              onClick={goMarket}
+            >
+              {m.cards.goToMarket}
+            </Button>
+            {yourTurn && legal.some((c) => c.special === 'wild20') && (
+              <label className="pn-label pn-wild-pick">
+                {m.cards.wildShape}{' '}
+                <select
+                  value={wildShape}
+                  onChange={(e) => setWildShape(e.target.value as Shape)}
+                >
+                  {(['circle', 'triangle', 'cross', 'square', 'star'] as Shape[]).map((s) => (
+                    <option key={s} value={s}>
+                      {shapeLabel(s)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+        ) : (
+          <div className="pn-felt-footer">
+            <strong>{scoreRun(state, 'you')} pts</strong>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() =>
+                whatsappShare(
+                  `PlayNaija ${mode} score: ${scoreRun(state, 'you')} (seed ${seed}) — beat that!`,
+                )
+              }
+            >
+              {m.cards.share}
+            </Button>
+          </div>
+        )}
+      </div>
     </div>
   )
+}
+
+function specialLabel(special: NonNullable<Card['special']>) {
+  switch (special) {
+    case 'pick2':
+      return 'Pick Two'
+    case 'hold':
+      return 'Hold On'
+    case 'suspension':
+      return 'Suspension'
+    case 'market':
+      return 'General Market'
+    case 'wild20':
+      return 'Whot 20'
+    default:
+      return null
+  }
 }

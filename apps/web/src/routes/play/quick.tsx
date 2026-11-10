@@ -40,25 +40,16 @@ function QuickPage() {
   }, [])
 
   return (
-    <div className="pn-market-home" style={{ display: 'grid', gap: '1rem' }}>
-      <section className="pn-mode-block pn-mode-block-featured">
-        <div className="pn-mode-block-head">
-          <h1 className="pn-title" style={{ margin: 0 }}>
-            {m.cards.quick}
-          </h1>
-          <span className="pn-label">FREE · RANKED</span>
-        </div>
-        <strong className="pn-chunky" style={{ fontSize: '1.6rem' }}>
-          {title}
-        </strong>
-        <p className="pn-muted" style={{ margin: 0 }}>
-          Rating {rating} · {m.ladder.pikin} → {m.ladder.legend} · nothing staked
+    <div className="pn-play-page pn-market-home" style={{ display: 'grid', gap: '0.65rem' }}>
+      <div className="pn-page-head">
+        <h1 className="pn-title" style={{ margin: 0 }}>
+          {m.cards.quick}
+        </h1>
+        <p className="pn-muted" style={{ margin: 0, fontSize: '0.82rem' }}>
+          {title} · {rating}
+          {matching ? ` · ${m.home.findOpponent}…` : ''}
         </p>
-        {matching && <p className="pn-muted">{m.home.findOpponent}…</p>}
-        {!matching && lastScore === null && (
-          <p className="pn-muted">Matched vs stall-holder — play out.</p>
-        )}
-      </section>
+      </div>
       {!matching && (
         <CardsTable
           key={seed}

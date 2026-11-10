@@ -26,15 +26,15 @@ function FreePlayPage() {
   }
 
   return (
-    <div style={{ display: 'grid', gap: '1rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+    <div className="pn-play-page" style={{ display: 'grid', gap: '0.65rem' }}>
+      <div className="pn-page-head" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
         <h1 className="pn-title">{m.cards.freePlay}</h1>
-        <Button type="button" variant="secondary" onClick={newRun}>
+        <Button type="button" variant="ghost" onClick={newRun}>
           New run
         </Button>
       </div>
-      <p className="pn-muted">
-        {m.home.freeBlurb} · streak {wins}
+      <p className="pn-muted" style={{ margin: 0, fontSize: '0.82rem' }}>
+        streak {wins}
         {charms.length ? ` · charms ${charms.join(', ')}` : ''}
       </p>
 

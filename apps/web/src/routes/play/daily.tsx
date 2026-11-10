@@ -73,20 +73,13 @@ function DailyPage() {
   }
 
   return (
-    <div style={{ display: 'grid', gap: '1rem' }}>
-      <h1 className="pn-title">{m.cards.daily}</h1>
-      <div className="pn-panel">
-        <div className="pn-label">{m.cards.bossToday}</div>
-        <strong className="pn-title" style={{ fontSize: '1.2rem' }}>
-          {board.boss.name}
-        </strong>
-        <p className="pn-muted">{board.boss.blurb}</p>
-        <p className="pn-muted">
-          {m.cards.handOf} {Math.min(hand, 3)} {m.cards.ofHands} 3 · seed <code>{board.seed}</code>
+    <div className="pn-play-page" style={{ display: 'grid', gap: '0.65rem' }}>
+      <div className="pn-page-head">
+        <h1 className="pn-title">{m.cards.daily}</h1>
+        <p className="pn-muted" style={{ margin: 0, fontSize: '0.82rem' }}>
+          {board.boss.name} · {m.cards.handOf} {Math.min(hand, 3)}/3
+          {charms.length > 0 ? ` · ${charms.join(', ')}` : ''}
         </p>
-        {charms.length > 0 && (
-          <p className="pn-muted">Charms: {charms.join(', ')}</p>
-        )}
       </div>
 
       {!done && !picking && (
