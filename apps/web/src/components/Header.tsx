@@ -3,10 +3,12 @@ import { BrandMark } from '@playnaija/ui'
 import { useI18n } from '#/lib/i18n'
 import { isSoundEnabled, setSoundEnabled } from '#/lib/sound'
 import { useState } from 'react'
+import { HowToSheet } from '#/components/HowToSheet'
 
 export default function Header() {
   const { m, locale, setLocale, locales } = useI18n()
   const [sound, setSound] = useState(() => isSoundEnabled())
+  const [howto, setHowto] = useState(false)
 
   return (
     <header className="pn-nav pn-grain">
@@ -17,8 +19,14 @@ export default function Header() {
         <Link to="/hub">{m.home.hub}</Link>
         <Link to="/lobby">{m.lobby.title}</Link>
         <Link to="/shop">{m.shop.title}</Link>
-        <Link to="/creators">{m.creators.title}</Link>
-        <Link to="/sponsors">{m.sponsors.title}</Link>
+        <button
+          type="button"
+          className="pn-btn pn-btn-ghost"
+          style={{ padding: '0.35rem 0.55rem', fontSize: 12 }}
+          onClick={() => setHowto(true)}
+        >
+          ?
+        </button>
       </nav>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <label className="pn-label" htmlFor="locale">
@@ -50,6 +58,7 @@ export default function Header() {
           {sound ? 'Sound on' : 'Sound off'}
         </button>
       </div>
+      <HowToSheet open={howto} mode="howto" onClose={() => setHowto(false)} />
     </header>
   )
 }

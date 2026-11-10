@@ -6,8 +6,9 @@ describe('i18n', () => {
     expect(t('en').brand).toBe('PlayNaija')
   })
 
-  it('returns Pidgin daily hero', () => {
-    expect(t('pcm').home.dailyHero).toContain('don open')
+  it('returns Pidgin play today CTA', () => {
+    expect(t('pcm').home.playToday).toContain('today')
+    expect(t('pcm').coach.gotIt).toContain('deal')
   })
 
   it('lists language stubs', () => {
@@ -17,4 +18,3 @@ describe('i18n', () => {
     expect(t('ha').property.abuja).toContain('Abuja')
   })
 })
-
