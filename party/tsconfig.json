@@ -6,9 +6,8 @@
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": []
+    "types": ["@cloudflare/workers-types"],
+    "lib": ["ES2022"]
   },
-  "include": [
-    "src"
-  ]
+  "include": ["src"]
 }

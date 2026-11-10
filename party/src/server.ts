@@ -1,4 +1,4 @@
-import type * as Party from 'partykit/server'
+import { routePartykitRequest, Server, type Connection } from 'partyserver'
 
 export type SeatState = {
   id: string
@@ -13,40 +13,49 @@ export type RoomState = {
   hostId: string | null
   status: 'lobby' | 'playing' | 'finished'
   game: 'cards' | 'property' | 'ayo' | 'snooker'
+  timerSec: number
 }
 
 const BOT_NAMES = ['Mama Put', 'Danfo Driver', 'Agbero', 'Suya King']
 
-function roomCodeFromId(id: string) {
-  return id.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).toUpperCase() || 'NAIJA1'
+function roomCodeFromName(name: string) {
+  return name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).toUpperCase() || 'NAIJA1'
 }
 
-export default class PlayNaijaRoom implements Party.Server {
-  state: RoomState
-
-  constructor(readonly room: Party.Room) {
-    this.state = {
-      code: roomCodeFromId(room.id),
-      seats: [],
-      hostId: null,
-      status: 'lobby',
-      game: 'cards',
-    }
+/** PartyServer Durable Object room — binding name `Main` → party `main`. */
+export class PlayNaijaRoom extends Server {
+  state: RoomState = {
+    code: 'NAIJA1',
+    seats: [],
+    hostId: null,
+    status: 'lobby',
+    game: 'cards',
+    timerSec: 30,
   }
 
-  onConnect(conn: Party.Connection) {
+  onStart() {
+    this.state.code = roomCodeFromName(this.name)
+  }
+
+  onConnect(conn: Connection) {
     if (!this.state.hostId) this.state.hostId = conn.id
-    this.broadcast()
+    this.broadcastState()
   }
 
-  onClose(conn: Party.Connection) {
+  onClose(conn: Connection) {
     const seat = this.state.seats.find((s) => s.id === conn.id)
     if (seat) seat.connected = false
-    this.broadcast()
+    this.broadcastState()
   }
 
-  onMessage(message: string, sender: Party.Connection) {
-    let data: { type: string; name?: string; game?: RoomState['game'] }
+  onMessage(conn: Connection, message: string | ArrayBuffer) {
+    if (typeof message !== 'string') return
+    let data: {
+      type: string
+      name?: string
+      game?: RoomState['game']
+      timerSec?: number
+    }
     try {
       data = JSON.parse(message)
     } catch {
@@ -56,9 +65,9 @@ export default class PlayNaijaRoom implements Party.Server {
     switch (data.type) {
       case 'sit': {
         if (this.state.seats.length >= 4) return
-        if (this.state.seats.some((s) => s.id === sender.id)) return
+        if (this.state.seats.some((s) => s.id === conn.id)) return
         this.state.seats.push({
-          id: sender.id,
+          id: conn.id,
           name: data.name?.trim() || `Player ${this.state.seats.length + 1}`,
           isBot: false,
           connected: true,
@@ -81,20 +90,41 @@ export default class PlayNaijaRoom implements Party.Server {
         if (data.game) this.state.game = data.game
         break
       }
+      case 'set-timer': {
+        if (data.timerSec && data.timerSec >= 10 && data.timerSec <= 120) {
+          this.state.timerSec = data.timerSec
+        }
+        break
+      }
       case 'start': {
         if (this.state.seats.length >= 2) this.state.status = 'playing'
+        break
+      }
+      case 'sync': {
+        // client asks for state — just broadcast
         break
       }
       default:
         return
     }
 
-    this.broadcast()
+    this.broadcastState()
   }
 
-  broadcast() {
-    this.room.broadcast(JSON.stringify({ type: 'state', state: this.state }))
+  broadcastState() {
+    this.broadcast(JSON.stringify({ type: 'state', state: this.state }))
   }
 }
 
-PlayNaijaRoom satisfies Party.Worker
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    return (
+      (await routePartykitRequest(request, env)) ||
+      new Response('PlayNaija PartyServer — use /parties/main/:room', { status: 404 })
+    )
+  },
+} satisfies ExportedHandler<Env>
+
+type Env = {
+  Main: DurableObjectNamespace<PlayNaijaRoom>
+}

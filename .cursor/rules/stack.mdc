@@ -7,7 +7,7 @@ globs:
 ---
 
 - App: TanStack Start + React + TypeScript
-- Realtime: PartyKit durable rooms
+- Realtime: PartyServer durable rooms
 - Data/auth: Supabase
 - Styling: CSS variables (Lagos After Dark) + Tailwind
 - Package manager: pnpm workspaces + Turborepo

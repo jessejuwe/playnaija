@@ -31,7 +31,8 @@
     "@playnaija/rules-property": "workspace:*",
     "@playnaija/rules-ayo": "workspace:*",
     "@playnaija/rules-snooker": "workspace:*",
-    "@supabase/supabase-js": "^2.49.8"
+    "@supabase/supabase-js": "^2.49.8",
+    "partysocket": "^1.1.6"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.16",
