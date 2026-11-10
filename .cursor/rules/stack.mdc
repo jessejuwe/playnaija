@@ -1,0 +1,14 @@
+---
+description: Locked stack choices
+globs:
+  - "apps/**/*"
+  - "packages/**/*"
+  - "party/**/*"
+---
+
+- App: TanStack Start + React + TypeScript
+- Realtime: PartyKit durable rooms
+- Data/auth: Supabase
+- Styling: CSS variables (Lagos After Dark) + Tailwind
+- Package manager: pnpm workspaces + Turborepo
+- Never put game rules in React components — import from `@playnaija/rules-*`

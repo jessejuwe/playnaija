@@ -1,0 +1,21 @@
+{
+  "name": "@playnaija/party",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "partykit dev",
+    "deploy": "partykit deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@playnaija/rules-cards": "workspace:*",
+    "partyserver": "^0.0.71"
+  },
+  "devDependencies": {
+    "partykit": "^0.0.115",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

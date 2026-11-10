@@ -1,0 +1,15 @@
+node_modules
+.turbo
+.DS_Store
+dist
+.output
+.vercel
+.env
+.env.local
+*.log
+.vinxi
+.wrangler
+routeTree.gen.ts.bak
+coverage
+.partykit
+apps/web/.tanstack

@@ -1,0 +1,184 @@
+@import "@playnaija/ui/styles.css";
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 700 800;
+  font-display: swap;
+  src: local("Bricolage Grotesque"), local("Arial Black");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: local("DM Sans"), local("Segoe UI");
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--pn-indigo-night);
+  color: var(--pn-aso-oke-cream);
+  font-family: var(--font-body);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pn-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.pn-main {
+  flex: 1;
+  width: min(960px, 100%);
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+}
+
+.pn-hero {
+  position: relative;
+  overflow: hidden;
+  border: var(--pn-outline);
+  box-shadow: var(--pn-shadow);
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+  background:
+    linear-gradient(135deg, rgba(43, 42, 143, 0.9), rgba(20, 18, 58, 0.95)),
+    radial-gradient(circle at 80% 20%, rgba(255, 107, 26, 0.35), transparent 40%);
+  min-height: 42vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.pn-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.pn-mode {
+  border: var(--pn-outline);
+  box-shadow: var(--pn-shadow-sm);
+  border-radius: 1rem;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--pn-adire-blue) 40%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 120px;
+  transition: transform 100ms ease;
+}
+
+.pn-mode:active {
+  transform: translate(2px, 2px);
+}
+
+.pn-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pn-gold);
+}
+
+.pn-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.pn-muted {
+  opacity: 0.8;
+  font-size: 0.95rem;
+}
+
+.pn-card-fan {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.pn-card {
+  width: 52px;
+  height: 72px;
+  border: 2px solid var(--pn-ink);
+  border-radius: 0.5rem;
+  background: var(--pn-aso-oke-cream);
+  color: var(--pn-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  box-shadow: var(--pn-shadow-sm);
+  cursor: pointer;
+  animation: pn-deal-slap 280ms ease both;
+}
+
+.pn-card.legal {
+  outline: 2px solid var(--pn-ankara-orange);
+}
+
+.pn-card.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pn-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 3px solid var(--pn-ink);
+  background: color-mix(in srgb, var(--pn-indigo-night) 80%, black);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.pn-nav-links {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+
+.pn-footer {
+  border-top: 3px solid var(--pn-ink);
+  padding: 1rem;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.pn-table {
+  border: var(--pn-outline);
+  border-radius: 1.25rem;
+  box-shadow: var(--pn-shadow);
+  padding: 1rem;
+  min-height: 280px;
+}
+
+.pn-shake {
+  animation: pn-shake 300ms ease;
+}

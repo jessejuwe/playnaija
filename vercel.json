@@ -1,0 +1,6 @@
+{
+  "buildCommand": "pnpm --filter @playnaija/web build",
+  "installCommand": "pnpm install",
+  "outputDirectory": "apps/web/.output/public",
+  "framework": null
+}

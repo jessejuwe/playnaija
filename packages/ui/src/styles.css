@@ -1,0 +1,61 @@
+@import "./tokens.css";
+
+.pn-grain {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 244, 224, 0.05), transparent 40%),
+    radial-gradient(circle at 80% 0%, rgba(255, 107, 26, 0.12), transparent 35%),
+    radial-gradient(circle at 50% 100%, rgba(233, 30, 140, 0.1), transparent 45%),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(13, 11, 36, 0.08) 2px,
+      rgba(13, 11, 36, 0.08) 3px
+    );
+}
+
+.pn-btn {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: var(--pn-outline);
+  box-shadow: var(--pn-shadow);
+  background: var(--pn-ankara-orange);
+  color: var(--pn-ink);
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.pn-btn:hover {
+  filter: brightness(1.05);
+}
+
+.pn-btn:active {
+  animation: pn-press 80ms forwards;
+}
+
+.pn-btn-secondary {
+  background: var(--pn-adire-blue);
+  color: var(--pn-aso-oke-cream);
+}
+
+.pn-btn-ghost {
+  background: transparent;
+  color: var(--pn-aso-oke-cream);
+  box-shadow: none;
+}
+
+.pn-panel {
+  border: var(--pn-outline);
+  box-shadow: var(--pn-shadow);
+  background: color-mix(in srgb, var(--pn-adire-blue) 55%, var(--pn-indigo-night));
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+.pn-felt-cards { background: var(--pn-felt-cards); }
+.pn-felt-property { background: var(--pn-felt-property); }
+.pn-felt-ayo { background: var(--pn-felt-ayo); }
+.pn-felt-snooker { background: var(--pn-felt-snooker); }

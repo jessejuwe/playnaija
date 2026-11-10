@@ -1,0 +1,17 @@
+---
+description: PlayNaija product and engineering rules
+globs:
+  - "**/*"
+---
+
+# PlayNaija
+
+- Product: Nigerian multiplayer game hub (Whot-style cards, Estate Run property, Ayo, Snooker).
+- Brand: **Lagos After Dark** tokens only — Indigo Night, Adire Blue, Aso-oke Cream, Ankara Orange, Hot Magenta, Naija Green, Gold, Ink, Pepper Red.
+- Do not clone General Market IP, assets, copy, deck/boss/charm names, or yellow/red/espresso palette.
+- Property game is **Estate Run** — original tiles/names; never Monopoly™ branding.
+- UI strings must come from `@playnaija/i18n` (en + pcm Phase 1; yo/ig/ha stubs). Payments and legal copy stay English.
+- Game rules live in `packages/rules-*` — pure TS, UI-free, unit-tested. Client, PartyKit, and server verify share the same packages.
+- Mobile-first; respect `prefers-reduced-motion`; sound toggle always visible when audio exists.
+- Cosmetics-only monetization; no staking / betting.
+- Stack: TanStack Start + React + TS, Supabase, PartyKit, pnpm + Turborepo.
