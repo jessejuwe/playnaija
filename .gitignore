@@ -4,6 +4,7 @@ node_modules
 dist
 .output
 .vercel
+apps/web/.vercel
 .env
 .env.local
 *.log

@@ -32,19 +32,20 @@ Copy from `.env.example`:
 
 Optional (not required for M0): `SUPABASE_SERVICE_ROLE_KEY` — Dashboard → Project Settings → API → `service_role`, server-only, never ship to the client. Client code also accepts legacy `VITE_SUPABASE_ANON_KEY` as a fallback.
 
-## Deploy on Vercel (manual — CLI not required)
+## Deploy on Vercel (TanStack Start / Nitro — not static)
 
-1. Open [vercel.com/new](https://vercel.com/new) signed in as **Jesse**.
-2. **Import** GitHub repo `jessejuwe/playnaija` (SSH remote already set; connect the GitHub app to this repo if prompted).
-3. Settings:
-   - **Root Directory:** leave repo root (monorepo root).
-   - **Install Command:** `pnpm install`
-   - **Build Command:** `pnpm --filter @playnaija/web build`
-   - **Output:** follow TanStack Start / Nitro defaults (or set Framework Preset to Other and use `apps/web` if the dashboard asks for an app directory — prefer root + filter command above).
-4. Add env vars from the checklist (at least `VITE_APP_URL` once you have a domain; Supabase/PartyKit when provisioned).
-5. Deploy. Confirm `/` shows the PlayNaija brand shell.
+This is a **Nitro Build Output API** deploy (`.vercel/output`), not a static Vite `public` folder. Do **not** set Output Directory to `public`.
 
-`vercel` CLI was not available on this Mac at M0 push time — link the project from the dashboard when ready.
+1. Open [vercel.com/new](https://vercel.com/new) signed in as **Jesse** (or Project → Settings → General / Build).
+2. **Import** / connect `jessejuwe/playnaija`.
+3. Vercel UI settings:
+   - **Framework Preset:** Other (or leave auto). Do **not** force Vite static.
+   - **Root Directory:** empty / repo root (`.`) — keep monorepo root.
+   - **Install Command:** leave empty to use `vercel.json` (`pnpm install`), or set the same.
+   - **Build Command:** leave empty to use `vercel.json` (`pnpm --filter @playnaija/web build` + copy Nitro `.vercel` to repo root).
+   - **Output Directory:** **leave empty / clear** — Nitro writes `.vercel/output` (functions + static). Never `public`.
+4. Add env vars from the checklist when ready; redeploy.
+5. Confirm `/` shows the PlayNaija brand shell.
 
 ## Scaffolding notes (M0)
 

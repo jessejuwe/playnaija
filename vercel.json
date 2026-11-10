@@ -1,6 +1,5 @@
 {
-  "buildCommand": "pnpm --filter @playnaija/web build",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "pnpm install",
-  "outputDirectory": "apps/web/.output/public",
-  "framework": null
+  "buildCommand": "pnpm --filter @playnaija/web build && rm -rf .vercel && cp -R apps/web/.vercel ."
 }
