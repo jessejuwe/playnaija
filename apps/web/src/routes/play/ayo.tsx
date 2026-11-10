@@ -1,25 +1,40 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
-import { createGame, legalMoves, sow } from '@playnaija/rules-ayo'
+import { useEffect, useState } from 'react'
+import { createGame, legalMoves, sow, type AyoState } from '@playnaija/rules-ayo'
 import { Button } from '@playnaija/ui'
 import { useI18n } from '#/lib/i18n'
+import { playSlap } from '#/lib/sound'
 
 export const Route = createFileRoute('/play/ayo')({
   component: AyoPage,
 })
+
+function botSow(state: AyoState): AyoState {
+  const moves = legalMoves(state)
+  if (!moves.length) return state
+  const pit = moves[Math.floor(Math.random() * moves.length)]!
+  return sow(state, pit)
+}
 
 function AyoPage() {
   const { m } = useI18n()
   const [game, setGame] = useState(() => createGame())
   const legal = legalMoves(game)
 
+  useEffect(() => {
+    if (game.current !== 1 || game.winner !== null) return
+    const t = setTimeout(() => setGame((g) => botSow(g)), 500)
+    return () => clearTimeout(t)
+  }, [game])
+
   return (
     <div style={{ display: 'grid', gap: '1rem' }}>
       <h1 className="pn-title">{m.ayo.title}</h1>
-      <p className="pn-muted">{m.ayo.yourMove}</p>
+      <p className="pn-muted">{m.ayo.yourMove} · vs stall-holder bot</p>
       <div className="pn-table pn-felt-ayo">
         <div className="pn-label">
-          Stores · You {game.stores[0]} — Opp {game.stores[1]} · turn P{game.current}
+          Stores · You {game.stores[0]} — Opp {game.stores[1]} ·{' '}
+          {game.current === 0 ? m.cards.yourTurn : 'Bot turn'}
         </div>
         <div
           style={{
@@ -35,16 +50,14 @@ function AyoPage() {
             .map((n, idx) => {
               const pit = 11 - idx
               return (
-                <button
+                <div
                   key={pit}
-                  type="button"
                   className="pn-card"
-                  style={{ width: '100%', height: 64 }}
-                  disabled={game.current !== 1 || !legal.includes(pit)}
-                  onClick={() => setGame((g) => sow(g, pit))}
+                  style={{ width: '100%', height: 64, cursor: 'default', opacity: 0.85 }}
+                  aria-label={`Opp pit ${pit}: ${n}`}
                 >
                   {n}
-                </button>
+                </div>
               )
             })}
         </div>
@@ -62,18 +75,24 @@ function AyoPage() {
               type="button"
               className="pn-card"
               style={{ width: '100%', height: 64 }}
-              disabled={game.current !== 0 || !legal.includes(pit)}
-              onClick={() => setGame((g) => sow(g, pit))}
+              disabled={game.current !== 0 || !legal.includes(pit) || game.winner !== null}
+              aria-label={`${m.ayo.sow} pit ${pit}`}
+              onClick={() => {
+                playSlap()
+                setGame((g) => sow(g, pit))
+              }}
             >
               {n}
             </button>
           ))}
         </div>
-        <div style={{ marginTop: 12 }}>
+        <div style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center' }}>
           <Button type="button" variant="ghost" onClick={() => setGame(createGame())}>
             Reset
           </Button>
-          {game.winner !== null && <strong style={{ marginLeft: 12 }}>Winner P{game.winner}</strong>}
+          {game.winner !== null && (
+            <strong>{game.winner === 0 ? 'You win!' : 'Bot wins'} — {m.ayo.sow} again?</strong>
+          )}
         </div>
       </div>
     </div>
