@@ -13,5 +13,8 @@ describe('i18n', () => {
   it('lists language stubs', () => {
     expect(listLocales()).toEqual(['en', 'pcm', 'yo', 'ig', 'ha'])
     expect(t('yo').home.hub).toContain('yo')
+    expect(t('ig').home.openLobby).toContain('ig')
+    expect(t('ha').property.abuja).toContain('Abuja')
   })
 })
+

@@ -5,6 +5,12 @@ export const Route = createFileRoute('/sponsors')({
   component: SponsorsPage,
 })
 
+const PARTNERS = [
+  { name: 'Adire Collective', blurb: 'Daily Deal chest skin · totals-only reach' },
+  { name: 'Night Market FM', blurb: 'In-lobby audio bed (opt-in)' },
+  { name: 'Okada Logistics', blurb: 'Quick Match ladder title sponsor' },
+]
+
 function SponsorsPage() {
   const { m } = useI18n()
   return (
@@ -14,10 +20,11 @@ function SponsorsPage() {
         Brand partners can skin Daily chests with totals-only analytics. No player PII shared.
       </p>
       <div className="pn-grid">
-        {['Adire Collective', 'Night Market FM', 'Okada Logistics'].map((name) => (
-          <div key={name} className="pn-panel">
+        {PARTNERS.map((p) => (
+          <div key={p.name} className="pn-panel">
             <div className="pn-label">Partner slot</div>
-            <strong className="pn-title">{name}</strong>
+            <strong className="pn-title">{p.name}</strong>
+            <p className="pn-muted">{p.blurb}</p>
           </div>
         ))}
       </div>
