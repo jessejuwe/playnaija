@@ -42,6 +42,11 @@ export default function AppHeader() {
     setHowto(true)
   }
 
+  function closeHowTo() {
+    setHowto(false)
+    queueMicrotask(() => menuBtnRef.current?.focus())
+  }
+
   return (
     <header className={`pn-nav pn-grain ${menuOpen ? 'is-menu-open' : ''}`}>
       <div className="pn-nav-bar">
@@ -163,7 +168,7 @@ export default function AppHeader() {
 
       {howto && (
         <Suspense fallback={null}>
-          <HowToSheet open={howto} mode="howto" onClose={() => setHowto(false)} />
+          <HowToSheet open={howto} mode="howto" onClose={closeHowTo} />
         </Suspense>
       )}
     </header>
