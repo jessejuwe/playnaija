@@ -23,13 +23,14 @@ Copy from `.env.example`:
 | Var | Used for |
 |---|---|
 | `VITE_SUPABASE_URL` | Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | Browser anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only (never ship to client) |
+| `VITE_SUPABASE_KEY` | Browser anon/publishable key |
 | `VITE_PARTYKIT_HOST` | e.g. `127.0.0.1:1999` or deployed host |
 | `PARTYKIT_HOST` | PartyKit deploy / server |
 | `VITE_APP_URL` | Canonical site URL |
 | `DAILY_VERIFY_SECRET` | Daily score verify (later) |
 | `VITE_PAYSTACK_PUBLIC_KEY` / `PAYSTACK_SECRET_KEY` | Shop (later; omit secret = mock) |
+
+Optional (not required for M0): `SUPABASE_SERVICE_ROLE_KEY` — Dashboard → Project Settings → API → `service_role`, server-only, never ship to the client. Client code also accepts legacy `VITE_SUPABASE_ANON_KEY` as a fallback.
 
 ## Deploy on Vercel (manual — CLI not required)
 
