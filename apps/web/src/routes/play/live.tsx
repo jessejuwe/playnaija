@@ -130,6 +130,8 @@ function LivePage() {
         <CardsTable
           seed={`live-${code}`}
           mode="live"
+          opponentName={seats.find((s) => s.isBot)?.name ?? seats[1]?.name ?? 'Stall'}
+          handLabel={`${m.cards.live} · ${code}`}
           onFinished={({ score: s }) => setScore(s)}
         />
       )}

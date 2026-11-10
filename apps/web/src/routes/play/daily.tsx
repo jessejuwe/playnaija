@@ -90,7 +90,14 @@ function DailyPage() {
       </div>
 
       {!done && !picking && (
-        <CardsTable key={handSeed} seed={handSeed} mode="daily" onFinished={onFinished} />
+        <CardsTable
+          key={handSeed}
+          seed={handSeed}
+          mode="daily"
+          opponentName={board.boss.name}
+          handLabel={`${m.cards.daily} · ${m.cards.handOf} ${Math.min(hand, 3)}`}
+          onFinished={onFinished}
+        />
       )}
 
       {picking && (

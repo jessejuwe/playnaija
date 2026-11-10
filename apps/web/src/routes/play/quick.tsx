@@ -40,23 +40,32 @@ function QuickPage() {
   }, [])
 
   return (
-    <div style={{ display: 'grid', gap: '1rem' }}>
-      <h1 className="pn-title">{m.cards.quick}</h1>
-      <div className="pn-panel">
-        <div className="pn-label">Ladder title</div>
-        <strong className="pn-title" style={{ fontSize: '1.5rem' }}>
+    <div className="pn-market-home" style={{ display: 'grid', gap: '1rem' }}>
+      <section className="pn-mode-block pn-mode-block-featured">
+        <div className="pn-mode-block-head">
+          <h1 className="pn-title" style={{ margin: 0 }}>
+            {m.cards.quick}
+          </h1>
+          <span className="pn-label">FREE · RANKED</span>
+        </div>
+        <strong className="pn-chunky" style={{ fontSize: '1.6rem' }}>
           {title}
         </strong>
-        <div className="pn-muted" style={{ marginTop: 6 }}>
+        <p className="pn-muted" style={{ margin: 0 }}>
           Rating {rating} · {m.ladder.pikin} → {m.ladder.legend} · nothing staked
-        </div>
-        {matching && <p className="pn-muted">Finding stall-holder…</p>}
-      </div>
+        </p>
+        {matching && <p className="pn-muted">{m.home.findOpponent}…</p>}
+        {!matching && lastScore === null && (
+          <p className="pn-muted">Matched vs stall-holder — play out.</p>
+        )}
+      </section>
       {!matching && (
         <CardsTable
           key={seed}
           seed={seed}
           mode="quick"
+          opponentName="Suya King"
+          handLabel={`${m.cards.quick} · ${title}`}
           onFinished={({ score }) => {
             playSlap()
             setLastScore(score)
@@ -75,7 +84,7 @@ function QuickPage() {
             setTimeout(() => setMatching(false), 700)
           }}
         >
-          Rematch
+          {m.home.findOpponent}
         </Button>
         {lastScore !== null && (
           <Button

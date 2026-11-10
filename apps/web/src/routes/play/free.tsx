@@ -77,6 +77,8 @@ function FreePlayPage() {
           key={seed}
           seed={seed}
           mode="free"
+          opponentName="Mama Put"
+          handLabel={`${m.cards.freePlay} · hand ${wins + 1}`}
           onFinished={({ won }) => {
             if (!won) {
               setAlive(false)
