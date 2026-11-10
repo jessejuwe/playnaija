@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { Button, Seat } from '@playnaija/ui'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useI18n } from '#/lib/i18n'
 import { roomInviteLink, whatsappShare } from '#/lib/share'
 
@@ -14,6 +14,7 @@ export const Route = createFileRoute('/lobby')({
 type SeatT = { id: string; name: string; isBot: boolean }
 
 const BOTS = ['Mama Put', 'Danfo Driver', 'Agbero', 'Suya King']
+const TIMER_OPTIONS = [15, 30, 45, 60] as const
 
 function randomCode() {
   return Math.random().toString(36).slice(2, 8).toUpperCase()
@@ -22,31 +23,70 @@ function randomCode() {
 function LobbyPage() {
   const { m } = useI18n()
   const search = Route.useSearch()
-  const [code] = useState(() => search.code ?? randomCode())
+  const [code, setCode] = useState(() => search.code ?? randomCode())
   const [seats, setSeats] = useState<SeatT[]>([{ id: 'you', name: 'You', isBot: false }])
   const [name, setName] = useState('You')
+  const [timerSec, setTimerSec] = useState<(typeof TIMER_OPTIONS)[number]>(30)
+  const [previewLeft, setPreviewLeft] = useState(30)
+
+  useEffect(() => {
+    setPreviewLeft(timerSec)
+  }, [timerSec])
+
+  useEffect(() => {
+    if (seats.length < 2) return
+    const id = window.setInterval(() => {
+      setPreviewLeft((t) => (t <= 1 ? timerSec : t - 1))
+    }, 1000)
+    return () => window.clearInterval(id)
+  }, [seats.length, timerSec])
+
+  useEffect(() => {
+    if (typeof sessionStorage === 'undefined') return
+    sessionStorage.setItem(
+      'pn-lobby',
+      JSON.stringify({ code, seats, timerSec, name }),
+    )
+  }, [code, seats, timerSec, name])
 
   const invite = useMemo(() => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'
     return roomInviteLink(code, origin)
   }, [code])
 
+  const canStart = seats.length >= 2 && seats.length <= 4
+
   return (
     <div style={{ display: 'grid', gap: '1rem' }}>
-      <h1 className="pn-title" style={{ fontSize: '2rem' }}>
-        {m.lobby.title}
-      </h1>
-      <div className="pn-panel">
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+        <h1 className="pn-title" style={{ fontSize: '2rem' }}>
+          {m.lobby.title}
+        </h1>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => {
+            setCode(randomCode())
+            setSeats([{ id: 'you', name: name || 'You', isBot: false }])
+          }}
+        >
+          {m.lobby.createRoom}
+        </Button>
+      </div>
+
+      <div className="pn-panel pn-felt-cards">
         <div className="pn-label">{m.lobby.roomCode}</div>
-        <div className="pn-title" style={{ fontSize: '2rem', letterSpacing: '0.12em' }}>
+        <div
+          className="pn-title"
+          style={{ fontSize: 'clamp(2rem, 8vw, 3rem)', letterSpacing: '0.14em' }}
+          aria-live="polite"
+        >
           {code}
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
           <Button
             type="button"
-            onClick={() =>
-              whatsappShare(`Come play PlayNaija LIVE with me — room ${code}\n${invite}`)
-            }
+            onClick={() => whatsappShare(`${m.lobby.inviteCopy} ${code}\n${invite}`)}
           >
             {m.lobby.inviteWhatsApp}
           </Button>
@@ -65,9 +105,51 @@ function LobbyPage() {
         </div>
       </div>
 
+      <div className="pn-panel">
+        <div className="pn-label">
+          {m.lobby.turnTimer} · {previewLeft}
+          {m.lobby.seconds}
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+          {TIMER_OPTIONS.map((t) => (
+            <Button
+              key={t}
+              type="button"
+              variant={t === timerSec ? 'primary' : 'ghost'}
+              style={{ padding: '0.45rem 0.8rem' }}
+              onClick={() => setTimerSec(t)}
+            >
+              {t}
+              {m.lobby.seconds}
+            </Button>
+          ))}
+        </div>
+        <div
+          role="timer"
+          aria-label={m.lobby.turnTimer}
+          style={{
+            marginTop: 12,
+            height: 10,
+            borderRadius: 999,
+            border: '2px solid var(--pn-ink)',
+            overflow: 'hidden',
+            background: 'var(--pn-ink)',
+          }}
+        >
+          <div
+            style={{
+              height: '100%',
+              width: `${(previewLeft / timerSec) * 100}%`,
+              background: 'var(--pn-ankara-orange)',
+              transition: 'width 1s linear',
+            }}
+          />
+        </div>
+      </div>
+
       <div>
         <div className="pn-label" style={{ marginBottom: 8 }}>
-          {m.lobby.seats} · {seats.length}/4
+          {m.lobby.seats} · {seats.length}/4 · {m.lobby.sitReady}
         </div>
         <div className="pn-grid">
           {Array.from({ length: 4 }).map((_, i) => {
@@ -82,7 +164,7 @@ function LobbyPage() {
       </div>
 
       <label className="pn-label">
-        Display name
+        {m.lobby.displayName}
         <input
           value={name}
           onChange={(e) => {
@@ -103,12 +185,18 @@ function LobbyPage() {
         />
       </label>
 
+      {!canStart && <p className="pn-muted">{m.lobby.needBot}</p>}
+
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <Link to="/play/live" search={{ code }}>
-          <Button disabled={seats.length < 2}>{m.lobby.start}</Button>
-        </Link>
+        {canStart ? (
+          <Link to="/play/live" search={{ code }}>
+            <Button>{m.lobby.start}</Button>
+          </Link>
+        ) : (
+          <Button disabled>{m.lobby.start}</Button>
+        )}
         <Link to="/hub">
-          <Button variant="ghost">Back to hub</Button>
+          <Button variant="ghost">{m.lobby.backHub}</Button>
         </Link>
       </div>
     </div>
