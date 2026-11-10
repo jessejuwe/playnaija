@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   botChoose,
   createGame,
@@ -11,6 +11,7 @@ import {
   type Shape,
 } from '@playnaija/rules-cards'
 import { Button } from '@playnaija/ui'
+import { useI18n } from '#/lib/i18n'
 import { playSlap } from '#/lib/sound'
 import { whatsappShare } from '#/lib/share'
 
@@ -23,6 +24,7 @@ export function CardsTable({
   mode: 'free' | 'daily' | 'live' | 'quick'
   onFinished?: (payload: { score: number; moves: Move[]; state: GameState }) => void
 }) {
+  const { m } = useI18n()
   const players = useMemo(
     () => [
       { id: 'you', name: 'You' },
@@ -33,6 +35,12 @@ export function CardsTable({
   const [state, setState] = useState(() => createGame(players, seed))
   const [shake, setShake] = useState(false)
   const [wildShape, setWildShape] = useState<Shape>('circle')
+  const finishedRef = useRef(false)
+
+  useEffect(() => {
+    finishedRef.current = false
+    setState(createGame(players, seed))
+  }, [seed, players])
 
   const you = state.players[0]
   const legal = legalMoves(state, 'you')
@@ -40,7 +48,10 @@ export function CardsTable({
 
   useEffect(() => {
     if (state.winnerId) {
-      onFinished?.({ score: scoreRun(state, 'you'), moves: state.moveLog, state })
+      if (!finishedRef.current) {
+        finishedRef.current = true
+        onFinished?.({ score: scoreRun(state, 'you'), moves: state.moveLog, state })
+      }
       return
     }
     const cur = state.players[state.currentPlayer]
@@ -69,6 +80,7 @@ export function CardsTable({
         Top: {top.shape} {top.number}
         {state.pendingPick ? ` · Pick ${state.pendingPick}` : ''}
         {state.requiredShape ? ` · Shape ${state.requiredShape}` : ''}
+        {yourTurn ? ` · ${m.cards.yourTurn}` : ''}
       </div>
       <div className="pn-muted" style={{ marginBottom: 8 }}>
         Opponent hand: {state.players[1].hand.length} cards
@@ -82,6 +94,7 @@ export function CardsTable({
               type="button"
               className={`pn-card ${ok ? 'legal' : 'disabled'}`}
               disabled={!ok}
+              aria-label={`Play ${c.shape} ${c.number}`}
               onClick={() => {
                 playSlap()
                 if (c.special === 'pick2') {
@@ -106,7 +119,7 @@ export function CardsTable({
           disabled={!yourTurn}
           onClick={() => setState((s) => drawCard(s, 'you'))}
         >
-          Draw
+          {m.cards.draw}
         </Button>
         <label className="pn-label">
           Wild shape{' '}
@@ -136,7 +149,7 @@ export function CardsTable({
                 )
               }
             >
-              Share
+              {m.cards.share}
             </Button>
           </>
         )}

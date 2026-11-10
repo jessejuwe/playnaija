@@ -16,30 +16,41 @@ function DailyPage() {
   const data = Route.useLoaderData()
   const [msg, setMsg] = useState('')
   const [board, setBoard] = useState(data)
+  const [submitted, setSubmitted] = useState(false)
 
   const onFinished = useCallback(
     async (payload: { score: number; moves: Move[] }) => {
+      if (submitted) return
       const res = await submitDailyRun({
         data: { name: 'You', moves: payload.moves, playerIds: ['you', 'bot'] },
       })
       if (res.ok) {
-        setMsg(`Verified · score ${res.score}`)
+        setSubmitted(true)
+        setMsg(`Verified · score ${res.score}${res.updated ? ' (best kept)' : ''}`)
         const fresh = await getDailyBoard()
         setBoard(fresh)
       } else setMsg(res.reason ?? 'Verify failed')
     },
-    [],
+    [submitted],
   )
 
   return (
     <div style={{ display: 'grid', gap: '1rem' }}>
       <h1 className="pn-title">{m.cards.daily}</h1>
-      <p className="pn-muted">Shared Lagos seed — one verified run style. Server replays your moves.</p>
+      <p className="pn-muted">
+        Shared Lagos seed <code>{board.seed}</code> — server replays your moves to verify.
+      </p>
       <CardsTable seed={board.seed} mode="daily" onFinished={onFinished} />
-      {msg && <div className="pn-panel">{msg}</div>}
+      {msg && (
+        <div className="pn-panel" role="status">
+          {msg}
+        </div>
+      )}
       <div className="pn-panel">
         <div className="pn-label">Leaderboard</div>
-        {board.leaderboard.length === 0 && <p className="pn-muted">No scores yet — open the market.</p>}
+        {board.leaderboard.length === 0 && (
+          <p className="pn-muted">No scores yet — open the market.</p>
+        )}
         <ol>
           {board.leaderboard.map((e, i) => (
             <li key={`${e.name}-${i}`}>
