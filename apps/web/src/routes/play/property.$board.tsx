@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   buyPlot,
   canBuy,
@@ -7,13 +7,27 @@ import {
   endTurn,
   rollDice,
   type BoardId,
+  type PropertyGame,
 } from '@playnaija/rules-property'
 import { Button } from '@playnaija/ui'
 import { useI18n } from '#/lib/i18n'
+import { playSlap } from '#/lib/sound'
 
 export const Route = createFileRoute('/play/property/$board')({
   component: PropertyPage,
 })
+
+function botAct(game: PropertyGame): PropertyGame {
+  let g = rollDice(game)
+  if (canBuy(g) && Math.random() > 0.4) {
+    try {
+      g = buyPlot(g)
+    } catch {
+      /* broke */
+    }
+  }
+  return endTurn(g)
+}
 
 function PropertyPage() {
   const { m } = useI18n()
@@ -27,8 +41,27 @@ function PropertyPage() {
       { id: 'bot', name: 'Landlord', isBot: true },
     ]),
   )
-  const me = game.players[game.current]
-  const tile = game.tiles[me.position]
+
+  useEffect(() => {
+    setGame(
+      createGame(boardId, [
+        { id: 'you', name: 'You' },
+        { id: 'bot', name: 'Landlord', isBot: true },
+      ]),
+    )
+  }, [boardId])
+
+  useEffect(() => {
+    const cur = game.players[game.current]
+    if (!cur?.isBot || game.winnerId) return
+    const t = setTimeout(() => setGame((g) => botAct(g)), 600)
+    return () => clearTimeout(t)
+  }, [game])
+
+  const me = game.players.find((p) => p.id === 'you')!
+  const turn = game.players[game.current]
+  const tile = game.tiles[turn.position]
+  const owned = Object.entries(game.ownership).filter(([, o]) => o.ownerId === 'you')
 
   return (
     <div style={{ display: 'grid', gap: '1rem' }}>
@@ -45,25 +78,40 @@ function PropertyPage() {
       </div>
       <div className="pn-table pn-felt-property">
         <div className="pn-label">
-          {me.name} · ₦{me.cash} · {tile.name}
-          {me.inPanti ? ` · ${m.property.panti}` : ''}
+          You ₦{me.cash} · Landlord ₦{game.players[1].cash} · turn {turn.name}
+          {turn.inPanti ? ` · ${m.property.panti}` : ''}
         </div>
-        <div className="pn-muted" style={{ margin: '8px 0' }}>
-          Last roll: {game.lastRoll ? game.lastRoll.join(' + ') : '—'}
+        <div className="pn-title" style={{ fontSize: '1.25rem', margin: '8px 0' }}>
+          {tile.name}
+        </div>
+        <div className="pn-muted" style={{ marginBottom: 8 }}>
+          Last roll: {game.lastRoll ? game.lastRoll.join(' + ') : '—'} · plots owned: {owned.length}
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <Button type="button" onClick={() => setGame((g) => rollDice(g))} disabled={!!game.winnerId}>
+          <Button
+            type="button"
+            disabled={!!game.winnerId || turn.id !== 'you'}
+            onClick={() => {
+              playSlap()
+              setGame((g) => rollDice(g))
+            }}
+          >
             {m.property.roll}
           </Button>
           <Button
             type="button"
             variant="secondary"
-            disabled={!canBuy(game)}
+            disabled={!canBuy(game) || turn.id !== 'you'}
             onClick={() => setGame((g) => buyPlot(g))}
           >
             {m.property.buy}
           </Button>
-          <Button type="button" variant="ghost" onClick={() => setGame((g) => endTurn(g))}>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={turn.id !== 'you' || !!game.winnerId}
+            onClick={() => setGame((g) => endTurn(g))}
+          >
             {m.property.endTurn}
           </Button>
         </div>
@@ -74,7 +122,7 @@ function PropertyPage() {
             </li>
           ))}
         </ul>
-        {game.winnerId && <strong>Winner: {game.winnerId}</strong>}
+        {game.winnerId && <strong>Winner: {game.winnerId === 'you' ? 'You' : 'Landlord'}</strong>}
       </div>
     </div>
   )
