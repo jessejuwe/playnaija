@@ -27,7 +27,10 @@ pnpm dev:party         # PartyServer via wrangler → :1999 (optional)
 | `VITE_PARTY_HOST` | PartyServer host (`127.0.0.1:1999` or `*.workers.dev`) |
 | `VITE_APP_URL` | Canonical site URL |
 | `DAILY_VERIFY_SECRET` | Daily verify (server) |
-| `VITE_PAYSTACK_PUBLIC_KEY` / `PAYSTACK_SECRET_KEY` | Shop (omit secret = mock) |
+| `VITE_PAYSTACK_PUBLIC_KEY` | Paystack **public** key (`pk_test_…` or `pk_live_…`) — browser-safe |
+| `PAYSTACK_SECRET_KEY` | Paystack **secret** (`sk_test_…` / `sk_live_…`) — **server only**, never `VITE_` |
+
+Shop: set **both** on Vercel for real checkout (initialize + verify). If either is missing, Shop shows “coming soon” — no mock purchases and no secret leak in the UI.
 
 Optional: `SUPABASE_SERVICE_ROLE_KEY` (server-only). Legacy fallback: `VITE_SUPABASE_ANON_KEY`, `VITE_PARTYKIT_HOST`.
 

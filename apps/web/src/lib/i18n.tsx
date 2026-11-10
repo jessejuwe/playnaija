@@ -8,6 +8,24 @@ const Ctx = createContext<{
   locales: Locale[]
 } | null>(null)
 
+/** UI labels — Pidgin shows as pgn while locale code stays `pcm`. */
+export function localeLabel(locale: Locale): string {
+  switch (locale) {
+    case 'pcm':
+      return 'Pidgin (pgn)'
+    case 'en':
+      return 'English (en)'
+    case 'yo':
+      return 'Yorùbá (yo)'
+    case 'ig':
+      return 'Igbo (ig)'
+    case 'ha':
+      return 'Hausa (ha)'
+    default:
+      return locale
+  }
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocale] = useState<Locale>('pcm')
   const value = useMemo(

@@ -1,8 +1,9 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
 import { useEffect } from 'react'
+import AppHeader from '../components/AppHeader'
 import { CoachGate } from '../components/HowToSheet'
 import Footer from '../components/Footer'
-import Header from '../components/Header'
+import { RouteError } from '../components/RouteError'
 import { I18nProvider } from '../lib/i18n'
 import { registerServiceWorker } from '../lib/pwa'
 import appCss from '../styles.css?url'
@@ -14,7 +15,11 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { title: 'PlayNaija — Nigerian game hub' },
       { name: 'theme-color', content: '#14123A' },
-      { name: 'description', content: 'PlayNaija — Whot-style cards, Estate Run, Ayo, and Snooker with Lagos After Dark energy.' },
+      {
+        name: 'description',
+        content:
+          'PlayNaija — Whot-style cards, Estate Run, Ayo, and Snooker with Lagos After Dark energy.',
+      },
       { name: 'mobile-web-app-capable', content: 'yes' },
       { name: 'apple-mobile-web-app-capable', content: 'yes' },
       { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
@@ -27,6 +32,7 @@ export const Route = createRootRoute({
     ],
   }),
   component: RootComponent,
+  errorComponent: RouteError,
   shellComponent: RootDocument,
 })
 
@@ -56,7 +62,7 @@ function RootComponent() {
           Skip to content
         </a>
         <div className="pn-shell">
-          <Header />
+          <AppHeader />
           <main id="main" className="pn-main" tabIndex={-1}>
             <Outlet />
           </main>

@@ -11,7 +11,6 @@ import {
   type Shape,
 } from '@playnaija/rules-cards'
 import { Button } from '@playnaija/ui'
-import { Mascot } from '#/components/Mascot'
 import { shapeLabel } from '#/components/whot/ShapeGlyph'
 import { WhotCardBack, WhotCardFace } from '#/components/whot/WhotCard'
 import { useCardDrag } from '#/components/whot/useCardDrag'
@@ -66,16 +65,8 @@ export function CardsTable({
   const opp = state.players[1]!
   const legal = legalMoves(state, 'you')
   const yourTurn = state.players[state.currentPlayer]?.id === 'you' && !state.winnerId
-  const lastCard = you.hand.length === 1 && !state.winnerId
   const top = state.discard[state.discard.length - 1]!
   const callShape = state.requiredShape ?? (top.shape === 'wild' ? wildShape : top.shape)
-  const mood = state.winnerId
-    ? state.winnerId === 'you'
-      ? 'win'
-      : 'lose'
-    : lastCard
-      ? 'hype'
-      : 'idle'
 
   useEffect(() => {
     if (state.winnerId) {
@@ -212,7 +203,7 @@ export function CardsTable({
         .join(' ')}
     >
       <div className="pn-felt-top">
-        <div className="pn-opp">
+        <div className="pn-opp" title={`Opponent · ${opp.name}`}>
           <div className="pn-opp-avatar" aria-hidden>
             {opp.name.slice(0, 1)}
           </div>
@@ -221,11 +212,14 @@ export function CardsTable({
             <div className="pn-opp-meta">{modeLabel}</div>
           </div>
         </div>
-        <div className="pn-opp-hand" title={`${opp.hand.length} cards`}>
-          <div className="pn-mini-back" />
-          <span>×{opp.hand.length}</span>
+        <div
+          className="pn-opp-hand"
+          title={`${opp.name} has ${opp.hand.length} cards`}
+          aria-label={`${opp.name} hand: ${opp.hand.length} cards`}
+        >
+          <div className="pn-mini-back" aria-hidden />
+          <span className="pn-opp-count">×{opp.hand.length}</span>
         </div>
-        <Mascot mood={mood} />
       </div>
 
       {flash && (

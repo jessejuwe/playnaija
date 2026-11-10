@@ -1,4 +1,7 @@
 let enabled = false
+let sharedCtx: AudioContext | null = null
+let lastPlayAt = 0
+const MIN_GAP_MS = 70
 
 export function setSoundEnabled(v: boolean) {
   enabled = v
@@ -10,41 +13,67 @@ export function isSoundEnabled() {
   return localStorage.getItem('pn-sound') === '1'
 }
 
-function beep(freq: number, dur = 0.06, type: OscillatorType = 'square', gain = 0.05) {
+function ctx(): AudioContext | null {
+  if (typeof window === 'undefined') return null
+  if (!sharedCtx) {
+    try {
+      sharedCtx = new AudioContext()
+    } catch {
+      return null
+    }
+  }
+  if (sharedCtx.state === 'suspended') void sharedCtx.resume()
+  return sharedCtx
+}
+
+function softBeep(
+  freq: number,
+  dur = 0.05,
+  type: OscillatorType = 'sine',
+  peak = 0.028,
+) {
   if (!enabled && !isSoundEnabled()) return
   if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     return
+  const now = performance.now()
+  if (now - lastPlayAt < MIN_GAP_MS) return
+  lastPlayAt = now
+
+  const audio = ctx()
+  if (!audio) return
   try {
-    const ctx = new AudioContext()
-    const o = ctx.createOscillator()
-    const g = ctx.createGain()
+    const o = audio.createOscillator()
+    const g = audio.createGain()
     o.type = type
     o.frequency.value = freq
-    g.gain.value = gain
+    const t0 = audio.currentTime
+    g.gain.setValueAtTime(0.0001, t0)
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.012)
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
     o.connect(g)
-    g.connect(ctx.destination)
-    o.start()
-    o.stop(ctx.currentTime + dur)
+    g.connect(audio.destination)
+    o.start(t0)
+    o.stop(t0 + dur + 0.02)
   } catch {
     /* ignore */
   }
 }
 
 export function playSlap() {
-  beep(180, 0.05)
+  softBeep(190, 0.04, 'triangle', 0.022)
 }
 
 export function playSpecial() {
-  beep(320, 0.08, 'triangle', 0.06)
-  setTimeout(() => beep(420, 0.06, 'triangle', 0.04), 60)
+  softBeep(300, 0.055, 'sine', 0.026)
+  window.setTimeout(() => softBeep(380, 0.045, 'sine', 0.018), 90)
 }
 
 export function playWin() {
-  beep(440, 0.08)
-  setTimeout(() => beep(554, 0.1), 70)
-  setTimeout(() => beep(659, 0.12), 140)
+  softBeep(420, 0.06, 'sine', 0.024)
+  window.setTimeout(() => softBeep(520, 0.07, 'sine', 0.022), 100)
+  window.setTimeout(() => softBeep(620, 0.08, 'sine', 0.02), 200)
 }
 
 export function playLose() {
-  beep(160, 0.15, 'sawtooth', 0.04)
+  softBeep(150, 0.1, 'triangle', 0.018)
 }

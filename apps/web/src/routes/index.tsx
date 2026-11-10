@@ -1,11 +1,12 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { BrandMark, Button } from '@playnaija/ui'
 import { useI18n } from '#/lib/i18n'
 import { getDailyBoard } from '#/server/daily'
+import { RouteError } from '#/components/RouteError'
 
 export const Route = createFileRoute('/')({
   loader: () => getDailyBoard(),
   component: HomePage,
+  errorComponent: RouteError,
 })
 
 function HomePage() {
@@ -27,11 +28,13 @@ function HomePage() {
           <span>{dateLabel}</span>
         </div>
 
-        <BrandMark size="md" />
         <h1 className="pn-chunky">
           {m.home.dailyHero}{' '}
           <span className="pn-chunky-accent">{m.home.dailyHeroAccent}</span>
         </h1>
+        <p className="pn-muted" style={{ margin: 0, maxWidth: '28rem' }}>
+          {m.tagline}
+        </p>
 
         <ul className="pn-stall-list">
           <li className="pn-stall">
@@ -60,8 +63,8 @@ function HomePage() {
           </li>
         </ul>
 
-        <Link to="/play/daily" className="pn-enter-link">
-          <Button className="pn-enter-btn">{m.home.enterMarket}</Button>
+        <Link to="/play/daily" className="pn-btn pn-enter-btn" preload="intent">
+          {m.home.enterMarket}
         </Link>
         <p className="pn-attempt-note">{m.home.oneAttempt}</p>
       </section>
@@ -71,8 +74,8 @@ function HomePage() {
           <strong className="pn-title">{m.home.freePlay}</strong>
         </div>
         <p className="pn-muted">{m.home.freeBlurb}</p>
-        <Link to="/play/free">
-          <Button variant="secondary">{m.home.continueFree}</Button>
+        <Link to="/play/free" className="pn-btn pn-btn-secondary" preload="intent">
+          {m.home.continueFree}
         </Link>
       </section>
 
@@ -80,8 +83,13 @@ function HomePage() {
         <span className="pn-live-tag">{m.home.friendsTag}</span>
         <strong className="pn-title">{m.home.live}</strong>
         <p className="pn-muted">{m.home.liveBlurb}</p>
-        <Link to="/lobby" search={{}}>
-          <Button variant="ghost">{m.home.openLobby}</Button>
+        <Link
+          to="/lobby"
+          search={{ code: undefined }}
+          className="pn-btn pn-btn-ghost"
+          preload="intent"
+        >
+          {m.home.openLobby}
         </Link>
       </section>
 
@@ -91,10 +99,10 @@ function HomePage() {
           <span className="pn-label">FREE · RANKED</span>
         </div>
         <p className="pn-muted">{m.home.quickBlurb}</p>
-        <Link to="/play/quick">
-          <Button>{m.home.findOpponent}</Button>
+        <Link to="/play/quick" className="pn-btn" preload="intent">
+          {m.home.findOpponent}
         </Link>
-        <Link to="/play/quick" className="pn-text-link">
+        <Link to="/play/quick" className="pn-text-link" preload="intent">
           {m.home.seeLadder}
         </Link>
       </section>
@@ -104,32 +112,42 @@ function HomePage() {
           {m.home.moreGames}
         </div>
         <div className="pn-hub-grid">
-          <Link className="pn-hub-tile" to="/play/property/$board" params={{ board: 'lagos' }}>
+          <Link
+            className="pn-hub-tile"
+            to="/play/property/$board"
+            params={{ board: 'lagos' }}
+            preload="intent"
+          >
             <span className="pn-hub-glyph" data-shape="square" />
             <strong>{m.hub.property}</strong>
             <span className="pn-muted">{m.hub.propertyBlurb}</span>
           </Link>
-          <Link className="pn-hub-tile" to="/play/ayo">
+          <Link className="pn-hub-tile" to="/play/ayo" preload="intent">
             <span className="pn-hub-glyph" data-shape="circle" />
             <strong>{m.hub.ayo}</strong>
             <span className="pn-muted">{m.hub.ayoBlurb}</span>
           </Link>
-          <Link className="pn-hub-tile" to="/play/snooker">
+          <Link className="pn-hub-tile" to="/play/snooker" preload="intent">
             <span className="pn-hub-glyph" data-shape="star" />
             <strong>{m.hub.snooker}</strong>
             <span className="pn-muted">{m.hub.snookerBlurb}</span>
           </Link>
-          <Link className="pn-hub-tile" to="/hub">
+          <Link className="pn-hub-tile" to="/hub" preload="intent">
             <span className="pn-hub-glyph" data-shape="cross" />
             <strong>{m.home.hub}</strong>
             <span className="pn-muted">{m.home.moreBlurb}</span>
           </Link>
-          <Link className="pn-hub-tile" to="/shop">
+          <Link
+            className="pn-hub-tile"
+            to="/shop"
+            search={{ verify: undefined }}
+            preload="intent"
+          >
             <span className="pn-hub-glyph" data-shape="triangle" />
             <strong>{m.shop.title}</strong>
             <span className="pn-muted">{m.shop.pass}</span>
           </Link>
-          <Link className="pn-hub-tile" to="/creators">
+          <Link className="pn-hub-tile" to="/creators" preload="intent">
             <span className="pn-hub-glyph" data-shape="circle" />
             <strong>{m.creators.title}</strong>
             <span className="pn-muted">Tables + clips</span>
