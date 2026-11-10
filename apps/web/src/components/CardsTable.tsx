@@ -24,7 +24,15 @@ import { WhotCardBack, WhotCardFace } from '#/components/whot/WhotCard'
 import { useCardDrag } from '#/components/whot/useCardDrag'
 import { useI18n } from '#/lib/i18n'
 import { haptic } from '#/lib/haptics'
-import { playLose, playSlap, playSpecial, playWin } from '#/lib/sound'
+import {
+  playCardSfx,
+  playDeal,
+  playDraw,
+  playIllegal,
+  playLose,
+  playSpecialKind,
+  playWin,
+} from '#/lib/sound'
 import { whatsappShare } from '#/lib/share'
 
 const TURN_MS = 30_000
@@ -74,6 +82,7 @@ export function CardsTable({
     setEventAccent(null)
     setPeekCluster(null)
     setState(createGame(players, seed))
+    playDeal()
   }, [seed, players])
 
   const you = state.players[0]!
@@ -158,9 +167,10 @@ export function CardsTable({
     const t = setTimeout(() => {
       const move = botChoose(state, cur.id)
       if (move.type === 'play') {
-        playSlap()
         const next = playCard(state, move.playerId, move.cardId, move.chosenShape)
         const played = next.discard[next.discard.length - 1]!
+        if (played.special) playSpecialKind(played.special)
+        else playCardSfx()
         const special = played.special ? specialLabel(played.special) : null
         pushEvent(
           special
@@ -171,6 +181,7 @@ export function CardsTable({
         setState(next)
         return
       }
+      playDraw()
       pushEvent(`${cur.name} · ${m.cards.goToMarket}`, 'opp')
       setState(drawCard(state, move.playerId, move.count))
     }, 480)
@@ -178,11 +189,15 @@ export function CardsTable({
   }, [state, onFinished, m])
 
   const burst = useCallback(
-    (kind: string, bubble: string) => {
+    (
+      shout: string,
+      bubble: string,
+      kind: 'pick2' | 'hold' | 'suspension' | 'market' | 'wild20',
+    ) => {
       pushEvent(bubble, 'special')
-      playSpecial()
+      playSpecialKind(kind)
       haptic([10, 30, 10])
-      onSpecial?.(kind)
+      onSpecial?.(shout)
     },
     [onSpecial],
   )
@@ -195,21 +210,25 @@ export function CardsTable({
       if (s.players[s.currentPlayer]?.id !== 'you' || s.winnerId) return
       if (!legalMoves(s, 'you').some((c) => c.id === cardId)) return
 
-      playSlap()
       haptic(8)
       if (card.special === 'pick2') {
         setShake(true)
-        burst(m.cards.shoutPickTwo, 'You played Pick Two')
+        burst(m.cards.shoutPickTwo, 'You played Pick Two', 'pick2')
         setTimeout(() => setShake(false), 280)
       } else if (card.special === 'hold') {
-        burst(m.cards.shoutHold, 'You played Hold On')
+        burst(m.cards.shoutHold, 'You played Hold On', 'hold')
       } else if (card.special === 'suspension') {
-        burst(m.cards.shoutSuspend, 'You played Suspension')
+        burst(m.cards.shoutSuspend, 'You played Suspension', 'suspension')
       } else if (card.special === 'market') {
-        burst(m.cards.shoutMarket, 'You played General Market')
+        burst(m.cards.shoutMarket, 'You played General Market', 'market')
       } else if (card.special === 'wild20') {
-        burst(m.cards.shoutWild, `You played Whot 20 · ${shapeLabel(wildShapeRef.current)}`)
+        burst(
+          m.cards.shoutWild,
+          `You played Whot 20 · ${shapeLabel(wildShapeRef.current)}`,
+          'wild20',
+        )
       } else {
+        playCardSfx()
         pushEvent(`You played ${card.number} ${shapeLabel(card.shape)}`, 'you')
       }
 
@@ -235,11 +254,13 @@ export function CardsTable({
   function goMarket() {
     if (!yourTurn) return
     haptic(6)
+    playDraw()
     pushEvent(`You · ${m.cards.goToMarket}`, 'you')
     setState((s) => drawCard(s, 'you'))
   }
 
   const onReject = useCallback(() => {
+    playIllegal()
     haptic([8, 40, 8])
     setRejectPulse(true)
     setTimeout(() => setRejectPulse(false), 280)
@@ -371,11 +392,12 @@ export function CardsTable({
           </div>
         </div>
 
-        <div
-          className={`pn-hand-fan ${handN > 7 ? 'is-dense' : ''}`}
-          style={handFanStyle}
-          aria-label="Your hand — drag legal cards to discard, or tap. Peek a stack to fan it open."
-        >
+        <div className="pn-hand-tray">
+          <div
+            className={`pn-hand-fan ${handN > 7 ? 'is-dense' : ''}`}
+            style={handFanStyle}
+            aria-label="Your hand — drag legal cards to discard, or tap. Peek a stack to fan it open."
+          >
           {handClusters.map((cluster, ci) => {
             const peeked = peekCluster === ci
             const showPeek = handN > 7
@@ -441,6 +463,7 @@ export function CardsTable({
               </div>
             )
           })}
+          </div>
         </div>
 
         {drag && dragCard && (

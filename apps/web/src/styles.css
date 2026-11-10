@@ -1126,21 +1126,32 @@ a.pn-btn {
   }
 }
 
-.pn-hand-fan {
+.pn-hand-tray {
   display: flex;
-  justify-content: flex-start;
-  align-items: flex-end;
-  gap: 0;
-  flex-wrap: nowrap;
-  padding: 0.55rem 0.2rem 0.25rem;
-  min-height: 122px;
+  justify-content: safe center;
+  width: 100%;
   max-width: 100%;
   overflow-x: auto;
   overflow-y: visible;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
-  scroll-snap-type: x proximity;
   scrollbar-width: thin;
+  padding: 0.15rem 0;
+}
+
+.pn-hand-fan {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.4rem;
+  flex-wrap: nowrap;
+  padding: 0.55rem 0.35rem 0.25rem;
+  min-height: 122px;
+  width: max-content;
+  max-width: none;
+  margin-inline: auto;
+  overflow: visible;
+  scroll-snap-type: x proximity;
 }
 
 .pn-hand-cluster {
@@ -1148,13 +1159,9 @@ a.pn-btn {
   display: flex;
   align-items: flex-end;
   flex: 0 0 auto;
-  margin-left: 0.35rem;
-  padding-top: 1.15rem;
-  scroll-snap-align: start;
-}
-
-.pn-hand-cluster:first-child {
   margin-left: 0;
+  padding-top: 1.15rem;
+  scroll-snap-align: center;
 }
 
 .pn-hand-cluster.is-peek {
