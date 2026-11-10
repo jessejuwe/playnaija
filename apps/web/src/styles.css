@@ -211,3 +211,40 @@ a {
 .pn-shake {
   animation: pn-shake 300ms ease;
 }
+
+.pn-glow {
+  box-shadow: 0 0 0 2px var(--pn-ankara-orange), 3px 3px 0 var(--pn-ink);
+}
+
+.pn-special-card {
+  background: linear-gradient(160deg, var(--pn-aso-oke-cream), #ffe0a8);
+}
+
+.pn-special-banner {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--pn-ink);
+  background: var(--pn-hot-magenta);
+  border: var(--pn-outline);
+  box-shadow: var(--pn-shadow-sm);
+  text-align: center;
+  padding: 0.4rem;
+  border-radius: 0.5rem;
+  margin: 0.5rem 0;
+  animation: pn-deal-slap 280ms ease both;
+}
+
+.pn-dealt .pn-card {
+  animation: pn-deal-slap 320ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-glow {
+    box-shadow: var(--pn-shadow-sm);
+  }
+  .pn-dealt .pn-card,
+  .pn-special-banner {
+    animation: none;
+  }
+}
+
