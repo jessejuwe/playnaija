@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-const DRAG_THRESHOLD = 10
+const DRAG_THRESHOLD = 8
 
 export type CardDragState = {
   cardId: string
@@ -183,7 +183,7 @@ export function useCardDrag({
           active: false,
         })
         onReject()
-        window.setTimeout(clear, 120)
+        window.setTimeout(clear, 90)
       } else {
         onReject()
         clear()
@@ -204,13 +204,14 @@ export function useCardDrag({
 
   useEffect(() => {
     if (!drag?.active) return
+    // Scope drag lock to the felt — never touch-action:none on body (breaks PTR).
+    const felt = document.querySelector('.pn-felt')
     const prev = document.body.style.userSelect
-    const touchPrev = document.body.style.touchAction
     document.body.style.userSelect = 'none'
-    document.body.style.touchAction = 'none'
+    felt?.classList.add('is-pointer-drag')
     return () => {
       document.body.style.userSelect = prev
-      document.body.style.touchAction = touchPrev
+      felt?.classList.remove('is-pointer-drag')
     }
   }, [drag?.active])
 

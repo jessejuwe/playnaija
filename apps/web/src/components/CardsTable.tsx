@@ -184,7 +184,7 @@ export function CardsTable({
       playDraw()
       pushEvent(`${cur.name} · ${m.cards.goToMarket}`, 'opp')
       setState(drawCard(state, move.playerId, move.count))
-    }, 480)
+    }, 280)
     return () => clearTimeout(t)
   }, [state, onFinished, m])
 

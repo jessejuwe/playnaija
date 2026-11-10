@@ -2,8 +2,8 @@
 
 .pn-grain {
   background-image:
-    radial-gradient(circle at 80% 0%, rgba(255, 107, 26, 0.1), transparent 38%),
-    radial-gradient(circle at 10% 100%, rgba(43, 42, 143, 0.35), transparent 42%);
+    radial-gradient(circle at 82% 0%, rgba(255, 107, 26, 0.12), transparent 36%),
+    radial-gradient(circle at 8% 100%, rgba(10, 143, 78, 0.12), transparent 40%);
 }
 
 .pn-btn {

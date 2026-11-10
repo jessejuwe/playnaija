@@ -1,9 +1,32 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '@playnaija/ui'
 import { useI18n } from '#/lib/i18n'
 
 const COACH_KEY = 'pn-coach-done'
+
+type HowToApi = {
+  openHowTo: () => void
+  closeHowTo: () => void
+}
+
+const HowToCtx = createContext<HowToApi | null>(null)
+
+export function useHowTo() {
+  const ctx = useContext(HowToCtx)
+  if (!ctx) throw new Error('HowToProvider missing')
+  return ctx
+}
 
 export function useCoachDone() {
   const [done, setDone] = useState(true)
@@ -38,7 +61,7 @@ export function HowToSheet({
 }) {
   const { m } = useI18n()
   const [step, setStep] = useState(0)
-  const [mounted, setMounted] = useState(false)
+  const [portalEl, setPortalEl] = useState<HTMLElement | null>(null)
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const previouslyFocused = useRef<HTMLElement | null>(null)
@@ -46,7 +69,7 @@ export function HowToSheet({
   const steps = [m.coach.step1, m.coach.step2, m.coach.step3]
 
   useEffect(() => {
-    setMounted(true)
+    setPortalEl(document.body)
   }, [])
 
   useEffect(() => {
@@ -56,15 +79,12 @@ export function HowToSheet({
   useEffect(() => {
     if (!open) return
 
-    previouslyFocused.current =
-      typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null
+    previouslyFocused.current = document.activeElement as HTMLElement | null
     scrollY.current = window.scrollY
 
-    const { body, documentElement } = document
-    const prevBodyOverflow = body.style.overflow
-    const prevHtmlOverflow = documentElement.style.overflow
-    body.style.overflow = 'hidden'
-    documentElement.style.overflow = 'hidden'
+    // Class-based lock — avoid inline styles that can stick after SW reloads.
+    document.documentElement.classList.add('pn-sheet-open')
+    document.body.classList.add('pn-sheet-open')
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -88,19 +108,18 @@ export function HowToSheet({
     }
 
     window.addEventListener('keydown', onKey)
-    // Focus first control after paint — content is scrollable inside the panel.
-    queueMicrotask(() => {
+    const t = window.setTimeout(() => {
       const nodes = panelRef.current ? focusables(panelRef.current) : []
-      ;(nodes[0] ?? panelRef.current)?.focus()
-    })
+      ;(nodes.find((n) => n.tagName === 'BUTTON') ?? nodes[0] ?? panelRef.current)?.focus()
+    }, 30)
 
     return () => {
+      window.clearTimeout(t)
       window.removeEventListener('keydown', onKey)
-      body.style.overflow = prevBodyOverflow
-      documentElement.style.overflow = prevHtmlOverflow
+      document.documentElement.classList.remove('pn-sheet-open')
+      document.body.classList.remove('pn-sheet-open')
       window.scrollTo(0, scrollY.current)
       const el = previouslyFocused.current
-      // Skip focus restore into closed/inert drawer nodes under the fixed header.
       if (el && document.contains(el) && !el.closest('[inert]')) {
         try {
           el.focus()
@@ -111,7 +130,7 @@ export function HowToSheet({
     }
   }, [open, onClose])
 
-  if (!open || !mounted) return null
+  if (!open || !portalEl) return null
 
   const last = step >= steps.length - 1
 
@@ -120,18 +139,19 @@ export function HowToSheet({
       <button
         type="button"
         className="pn-howto-scrim"
-        aria-label="Close"
+        aria-label="Close how to play"
         tabIndex={-1}
         onClick={onClose}
       />
       <div
         ref={panelRef}
-        className="pn-howto-panel pn-panel"
+        className="pn-howto-panel"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
       >
+        <div className="pn-howto-grab" aria-hidden />
         <div className="pn-howto-scroll">
           <div className="pn-label" id={titleId}>
             {m.coach.title}
@@ -142,6 +162,10 @@ export function HowToSheet({
             <li>{m.coach.tipMarket}</li>
             <li>{m.coach.tipSpecial}</li>
           </ul>
+          <p className="pn-muted pn-howto-more">
+            Match shape or number. No match? Go to market. Specials: Hold On, Suspension, Pick Two,
+            General Market, Whot 20.
+          </p>
         </div>
         <div className="pn-howto-actions">
           {mode === 'coach' && (
@@ -161,11 +185,26 @@ export function HowToSheet({
         </div>
       </div>
     </div>,
-    document.body,
+    portalEl,
   )
 }
 
-export function CoachGate({ children }: { children: React.ReactNode }) {
+/** Root-level host — How-to never mounts under fixed nav / backdrop-filter. */
+export function HowToProvider({ children }: { children: ReactNode }) {
+  const [howto, setHowto] = useState(false)
+  const openHowTo = useCallback(() => setHowto(true), [])
+  const closeHowTo = useCallback(() => setHowto(false), [])
+  const api = useMemo(() => ({ openHowTo, closeHowTo }), [openHowTo, closeHowTo])
+
+  return (
+    <HowToCtx.Provider value={api}>
+      {children}
+      <HowToSheet open={howto} mode="howto" onClose={closeHowTo} />
+    </HowToCtx.Provider>
+  )
+}
+
+export function CoachGate({ children }: { children: ReactNode }) {
   const coach = useCoachDone()
   const [open, setOpen] = useState(false)
 

@@ -1,7 +1,7 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import AppHeader from '../components/AppHeader'
-import { CoachGate } from '../components/HowToSheet'
+import { CoachGate, HowToProvider } from '../components/HowToSheet'
 import Footer from '../components/Footer'
 import { RouteError } from '../components/RouteError'
 import { I18nProvider } from '../lib/i18n'
@@ -14,7 +14,7 @@ export const Route = createRootRoute({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { title: 'PlayNaija — Nigerian game hub' },
-      { name: 'theme-color', content: '#14123A' },
+      { name: 'theme-color', content: '#0E0D1C' },
       {
         name: 'description',
         content:
@@ -57,18 +57,20 @@ function RootComponent() {
 
   return (
     <I18nProvider>
-      <CoachGate>
-        <a className="pn-skip" href="#main">
-          Skip to content
-        </a>
-        <div className="pn-shell">
-          <AppHeader />
-          <main id="main" className="pn-main" tabIndex={-1}>
-            <Outlet />
-          </main>
-          <Footer />
-        </div>
-      </CoachGate>
+      <HowToProvider>
+        <CoachGate>
+          <a className="pn-skip" href="#main">
+            Skip to content
+          </a>
+          <div className="pn-shell">
+            <AppHeader />
+            <main id="main" className="pn-main" tabIndex={-1}>
+              <Outlet />
+            </main>
+            <Footer />
+          </div>
+        </CoachGate>
+      </HowToProvider>
     </I18nProvider>
   )
 }

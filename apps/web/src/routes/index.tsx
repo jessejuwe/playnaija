@@ -21,6 +21,11 @@ function HomePage() {
   return (
     <div className="pn-market-home">
       <section className="pn-market-hero" aria-label="Daily Deal">
+        <div className="pn-hero-fan" aria-hidden>
+          <span />
+          <span />
+          <span />
+        </div>
         <div className="pn-market-meta">
           <span>
             {m.home.marketMeta} · {board.seed}
@@ -28,11 +33,11 @@ function HomePage() {
           <span>{dateLabel}</span>
         </div>
 
-        <h1 className="pn-chunky">
+        <h1 className="pn-chunky" style={{ maxWidth: '14ch' }}>
           {m.home.dailyHero}{' '}
           <span className="pn-chunky-accent">{m.home.dailyHeroAccent}</span>
         </h1>
-        <p className="pn-muted" style={{ margin: 0, maxWidth: '28rem' }}>
+        <p className="pn-muted" style={{ margin: 0, maxWidth: '22rem' }}>
           {m.tagline}
         </p>
 

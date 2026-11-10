@@ -27,6 +27,13 @@ export const Route = createFileRoute('/shop')({
   component: ShopPage,
 })
 
+function rarityFor(kind: string, id: string) {
+  if (kind === 'pass') return { key: 'legendary', label: 'Night exclusive' }
+  if (id.includes('owambe')) return { key: 'epic', label: 'Owambe cut' }
+  if (kind === 'deck') return { key: 'rare', label: 'Adire rare' }
+  return { key: 'common', label: 'Market coins' }
+}
+
 function ShopPage() {
   const { m } = useI18n()
   const data = Route.useLoaderData()
@@ -57,7 +64,7 @@ function ShopPage() {
       const res = await verifyCheckout({ data: { reference: search.verify! } })
       if (cancelled) return
       if (res.ok) {
-        setNote(res.name ? `Unlocked ${res.name}.` : 'Payment confirmed.')
+        setNote(res.name ? `Unlocked ${res.name}. Wear it at the table.` : 'Payment confirmed.')
         await refresh()
       } else {
         setNote('Payment not confirmed yet. If you were charged, refresh in a moment.')
@@ -79,7 +86,7 @@ function ShopPage() {
     setBusy(null)
     if (!res.ok) {
       if (res.reason === 'unavailable') setConfigured(false)
-      else if (res.reason === 'owned') setNote('Already owned.')
+      else if (res.reason === 'owned') setNote('Already in your stall.')
       else setNote('Checkout could not start. Try again.')
       return
     }
@@ -87,54 +94,69 @@ function ShopPage() {
   }
 
   return (
-    <div className="pn-market-home" style={{ display: 'grid', gap: '1rem', maxWidth: 640 }}>
-      <header style={{ display: 'grid', gap: 6 }}>
-        <h1 className="pn-chunky" style={{ fontSize: 'clamp(1.6rem, 4vw, 2rem)' }}>
+    <div className="pn-shop">
+      <header className="pn-shop-head">
+        <p className="pn-label" style={{ margin: 0 }}>
+          Cosmetics · Lagos After Dark
+        </p>
+        <h1 className="pn-chunky" style={{ fontSize: 'clamp(1.7rem, 5vw, 2.2rem)' }}>
           {m.shop.title}
         </h1>
-        <p className="pn-muted" style={{ margin: 0 }}>
-          Cosmetics only — Night Pass, decks, coins. Never pay-to-win.
+        <p className="pn-muted" style={{ margin: 0, maxWidth: '28rem' }}>
+          Exclusive decks and Night Pass. Looks earned — never pay-to-win.
         </p>
       </header>
 
       {!configured ? (
         <div className="pn-mode-block" role="status">
-          <strong className="pn-title">Shop coming soon</strong>
+          <strong className="pn-title">Shop warming up</strong>
           <p className="pn-muted" style={{ margin: 0 }}>
-            Checkout unlocks when Paystack keys are set on the server. Browse the catalogue below.
+            Browse the catalogue. Checkout unlocks when Paystack is live.
           </p>
         </div>
-      ) : (
-        <p className="pn-muted" style={{ margin: 0 }}>
-          Pay securely with Paystack. You return here after payment to unlock cosmetics.
-        </p>
-      )}
+      ) : null}
 
-      <div className="pn-hub-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
-        {items.map((sku) => (
-          <div key={sku.id} className="pn-hub-tile" style={{ minHeight: 140 }}>
-            <span className="pn-label">{sku.kind}</span>
-            <strong className="pn-title">{sku.name}</strong>
-            <span className="pn-muted">₦{(sku.amountKobo / 100).toLocaleString('en-NG')}</span>
-            {sku.owned ? (
-              <strong style={{ color: 'var(--pn-naija-green)' }}>Owned</strong>
-            ) : configured ? (
-              <Button
-                type="button"
-                disabled={busy === sku.id || busy === 'verify'}
-                onClick={() => buy(sku.id)}
-              >
-                {busy === sku.id ? 'Opening…' : m.shop.checkout}
-              </Button>
-            ) : (
-              <span className="pn-muted">Unavailable</span>
-            )}
-          </div>
-        ))}
+      <div className="pn-shop-grid">
+        {items.map((sku) => {
+          const rarity = rarityFor(sku.kind, sku.id)
+          return (
+            <article
+              key={sku.id}
+              className={`pn-exclusive ${sku.owned ? 'is-owned' : ''}`}
+              data-rarity={rarity.key}
+            >
+              <div className="pn-exclusive-face" aria-hidden>
+                <span className="pn-exclusive-mark">{sku.kind === 'pass' ? 'NP' : sku.name.slice(0, 1)}</span>
+                <span className="pn-exclusive-foil" />
+              </div>
+              <div className="pn-exclusive-meta">
+                <span className="pn-exclusive-rarity">{rarity.label}</span>
+                <strong className="pn-title">{sku.name}</strong>
+                <span className="pn-exclusive-price">
+                  ₦{(sku.amountKobo / 100).toLocaleString('en-NG')}
+                </span>
+                {sku.owned ? (
+                  <strong className="pn-exclusive-owned">In your stall</strong>
+                ) : configured ? (
+                  <Button
+                    type="button"
+                    className="pn-exclusive-buy"
+                    disabled={busy === sku.id || busy === 'verify'}
+                    onClick={() => buy(sku.id)}
+                  >
+                    {busy === sku.id ? 'Opening…' : m.shop.checkout}
+                  </Button>
+                ) : (
+                  <span className="pn-muted">Soon</span>
+                )}
+              </div>
+            </article>
+          )
+        })}
       </div>
 
       {note && (
-        <div className="pn-panel" role="status">
+        <div className="pn-panel pn-shop-note" role="status">
           {note}
         </div>
       )}

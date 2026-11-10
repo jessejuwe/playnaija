@@ -11,18 +11,20 @@ function HubPage() {
   const { m } = useI18n()
   return (
     <div className="pn-market-home">
-      <section className="pn-hero pn-felt-cards" aria-label={m.hub.cardsHero}>
+      <section className="pn-market-hero" aria-label={m.hub.cardsHero}>
+        <div className="pn-hero-fan" aria-hidden>
+          <span />
+          <span />
+          <span />
+        </div>
         <p className="pn-label" style={{ margin: 0 }}>
           {m.hub.cards}
         </p>
-        <h1 className="pn-chunky" style={{ fontSize: 'clamp(1.6rem, 4vw, 2.2rem)' }}>
+        <h1 className="pn-chunky" style={{ fontSize: 'clamp(1.55rem, 4vw, 2.1rem)', maxWidth: '14ch' }}>
           {m.hub.cardsHero}
         </h1>
-        <p className="pn-muted" style={{ margin: 0 }}>
+        <p className="pn-muted" style={{ margin: 0, maxWidth: '22rem' }}>
           {m.hub.cardsHeroBlurb}
-        </p>
-        <p className="pn-muted" style={{ margin: 0 }}>
-          {m.hub.pick}
         </p>
         <div className="pn-cta-row">
           <Link to="/play/daily" className="pn-btn" preload="intent">

@@ -1,18 +1,15 @@
 import { Link } from '@tanstack/react-router'
 import { BrandMark } from '@playnaija/ui'
-import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { useHowTo } from '#/components/HowToSheet'
 import { useI18n, localeLabel } from '#/lib/i18n'
 import { isSoundEnabled, setSoundEnabled } from '#/lib/sound'
-
-const HowToSheet = lazy(() =>
-  import('#/components/HowToSheet').then((m) => ({ default: m.HowToSheet })),
-)
 
 /** Single app chrome — mobile slide-down drawer + desktop inline links. */
 export default function AppHeader() {
   const { m, locale, setLocale, locales } = useI18n()
+  const { openHowTo } = useHowTo()
   const [sound, setSound] = useState(() => isSoundEnabled())
-  const [howto, setHowto] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuId = useId()
   const menuBtnRef = useRef<HTMLButtonElement>(null)
@@ -37,18 +34,14 @@ export default function AppHeader() {
     queueMicrotask(() => menuBtnRef.current?.focus())
   }
 
-  function openHowTo() {
+  function launchHowTo() {
     setMenuOpen(false)
-    setHowto(true)
-  }
-
-  function closeHowTo() {
-    setHowto(false)
-    queueMicrotask(() => menuBtnRef.current?.focus())
+    // Defer so drawer inert clears before the portaled sheet mounts.
+    queueMicrotask(() => openHowTo())
   }
 
   return (
-    <header className={`pn-nav pn-grain ${menuOpen ? 'is-menu-open' : ''}`}>
+    <header className={`pn-nav ${menuOpen ? 'is-menu-open' : ''}`}>
       <div className="pn-nav-bar">
         <Link to="/" className="pn-nav-brand" aria-label="PlayNaija home" preload="intent">
           <BrandMark size="sm" />
@@ -71,7 +64,7 @@ export default function AppHeader() {
             type="button"
             className="pn-nav-icon"
             aria-label={m.coach.openHowTo}
-            onClick={() => setHowto(true)}
+            onClick={() => openHowTo()}
           >
             ?
           </button>
@@ -160,17 +153,11 @@ export default function AppHeader() {
           <Link to="/shop" preload="intent" onClick={closeMenu}>
             {m.shop.title}
           </Link>
-          <button type="button" className="pn-nav-drawer-howto" onClick={openHowTo}>
+          <button type="button" className="pn-nav-drawer-howto" onClick={launchHowTo}>
             {m.coach.openHowTo}
           </button>
         </div>
       </div>
-
-      {howto && (
-        <Suspense fallback={null}>
-          <HowToSheet open={howto} mode="howto" onClose={closeHowTo} />
-        </Suspense>
-      )}
     </header>
   )
 }

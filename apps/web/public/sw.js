@@ -1,5 +1,5 @@
 /* PlayNaija SW — never cache HTML documents (was serving stale `/` home). */
-const CACHE = 'playnaija-static-v3'
+const CACHE = 'playnaija-static-v4'
 const STATIC = ['/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png']
 
 self.addEventListener('install', (event) => {

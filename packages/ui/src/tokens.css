@@ -1,16 +1,17 @@
 :root {
-  /* Lagos After Dark */
-  --pn-indigo-night: #14123a;
-  --pn-adire-blue: #2b2a8f;
-  --pn-aso-oke-cream: #fff4e0;
+  /* Lagos After Dark — night market ink, not purple SaaS */
+  --pn-indigo-night: #0e0d1c;
+  --pn-adire-blue: #243a7a;
+  --pn-aso-oke-cream: #f6ecd8;
   --pn-ankara-orange: #ff6b1a;
   --pn-hot-magenta: #e91e8c;
   --pn-naija-green: #0a8f4e;
   --pn-gold: #f5b700;
-  --pn-ink: #0d0b24;
+  --pn-ink: #08070f;
   --pn-pepper-red: #e5322d;
+  --pn-felt-cloth: #163528;
 
-  --pn-felt-cards: #1a1850;
+  --pn-felt-cards: #163528;
   --pn-felt-property: #0f5c3a;
   --pn-felt-ayo: #5c3a1a;
   --pn-felt-snooker: #0a3d28;
@@ -34,18 +35,18 @@
 
 @keyframes pn-press {
   0% { transform: translate(0, 0); box-shadow: var(--pn-shadow); }
-  100% { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--pn-ink); }
+  100% { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--pn-ink); }
 }
 
 @keyframes pn-deal-slap {
-  0% { transform: translateY(-12px); opacity: 0.4; }
+  0% { transform: translateY(-6px); opacity: 0.55; }
   100% { transform: translateY(0); opacity: 1; }
 }
 
 @keyframes pn-shake {
   0%, 100% { transform: translateX(0); }
-  35% { transform: translateX(-3px); }
-  70% { transform: translateX(3px); }
+  35% { transform: translateX(-2px); }
+  70% { transform: translateX(2px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
