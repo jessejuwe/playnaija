@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { Button } from '@playnaija/ui'
+import { BrandMark, Button } from '@playnaija/ui'
 import { useI18n } from '#/lib/i18n'
 
 export const Route = createFileRoute('/hub')({
@@ -8,55 +8,55 @@ export const Route = createFileRoute('/hub')({
 
 function HubPage() {
   const { m } = useI18n()
-  const games = [
-    { to: '/play/free' as const, title: m.hub.cards, blurb: m.hub.cardsBlurb, felt: 'pn-felt-cards' },
-    {
-      to: '/play/property/$board' as const,
-      params: { board: 'lagos' },
-      title: m.hub.property,
-      blurb: m.hub.propertyBlurb,
-      felt: 'pn-felt-property',
-    },
-    { to: '/play/ayo' as const, title: m.hub.ayo, blurb: m.hub.ayoBlurb, felt: 'pn-felt-ayo' },
-    {
-      to: '/play/snooker' as const,
-      title: m.hub.snooker,
-      blurb: m.hub.snookerBlurb,
-      felt: 'pn-felt-snooker',
-    },
-  ]
-
   return (
-    <div style={{ display: 'grid', gap: '1rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-        <h1 className="pn-title" style={{ fontSize: '2rem' }}>
-          {m.home.hub}
+    <div style={{ display: 'grid', gap: '1.25rem' }}>
+      <section className="pn-hero pn-felt-cards" aria-label={m.hub.cardsHero}>
+        <BrandMark size="md" />
+        <h1 className="pn-title" style={{ fontSize: 'clamp(1.6rem, 4vw, 2.2rem)' }}>
+          {m.hub.cardsHero}
         </h1>
-        <Link to="/lobby">
-          <Button>{m.lobby.createRoom}</Button>
-        </Link>
-      </div>
-      <p className="pn-muted">{m.hub.pick}</p>
-      <div className="pn-grid">
-        {games.map((g) =>
-          'params' in g && g.params ? (
-            <Link
-              key={g.title}
-              to={g.to}
-              params={g.params}
-              className={`pn-mode pn-table ${g.felt}`}
-            >
-              <strong className="pn-title">{g.title}</strong>
-              <span className="pn-muted">{g.blurb}</span>
-            </Link>
-          ) : (
-            <Link key={g.title} to={g.to} className={`pn-mode pn-table ${g.felt}`}>
-              <strong className="pn-title">{g.title}</strong>
-              <span className="pn-muted">{g.blurb}</span>
-            </Link>
-          ),
-        )}
-      </div>
+        <p className="pn-muted">{m.hub.cardsHeroBlurb}</p>
+        <p className="pn-muted">{m.hub.pick}</p>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <Link to="/play/daily">
+            <Button>{m.home.playToday}</Button>
+          </Link>
+          <Link to="/play/free">
+            <Button variant="secondary">{m.home.freePlay}</Button>
+          </Link>
+          <Link to="/lobby">
+            <Button variant="ghost">{m.home.live}</Button>
+          </Link>
+          <Link to="/play/quick">
+            <Button variant="ghost">{m.home.quickMatch}</Button>
+          </Link>
+        </div>
+      </section>
+
+      <section aria-label={m.hub.moreGames}>
+        <div className="pn-label" style={{ marginBottom: 8 }}>
+          {m.hub.moreGames}
+        </div>
+        <div className="pn-grid">
+          <Link
+            to="/play/property/$board"
+            params={{ board: 'lagos' }}
+            className="pn-mode pn-table pn-felt-property"
+          >
+            <strong className="pn-title">{m.hub.property}</strong>
+            <span className="pn-muted">{m.hub.propertyBlurb}</span>
+          </Link>
+          <Link to="/play/ayo" className="pn-mode pn-table pn-felt-ayo">
+            <strong className="pn-title">{m.hub.ayo}</strong>
+            <span className="pn-muted">{m.hub.ayoBlurb}</span>
+          </Link>
+          <Link to="/play/snooker" className="pn-mode pn-table pn-felt-snooker">
+            <strong className="pn-title">{m.hub.snooker}</strong>
+            <span className="pn-muted">{m.hub.snookerBlurb}</span>
+          </Link>
+        </div>
+      </section>
+
       <div className="pn-grid">
         <Link className="pn-mode" to="/shop">
           {m.shop.title}

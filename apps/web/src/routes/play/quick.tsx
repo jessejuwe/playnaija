@@ -34,10 +34,10 @@ function QuickPage() {
   const [matching, setMatching] = useState(true)
   const title = titleFor(rating, m)
 
-  useState(() => {
+  useEffect(() => {
     const t = setTimeout(() => setMatching(false), 900)
     return () => clearTimeout(t)
-  })
+  }, [])
 
   return (
     <div style={{ display: 'grid', gap: '1rem' }}>

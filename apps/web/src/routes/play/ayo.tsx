@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { createGame, legalMoves, sow, type AyoState } from '@playnaija/rules-ayo'
 import { Button } from '@playnaija/ui'
+import { GameEntry } from '#/components/GameEntry'
 import { useI18n } from '#/lib/i18n'
 import { playSlap } from '#/lib/sound'
 
@@ -28,9 +29,12 @@ function AyoPage() {
   }, [game])
 
   return (
-    <div style={{ display: 'grid', gap: '1rem' }}>
-      <h1 className="pn-title">{m.ayo.title}</h1>
-      <p className="pn-muted">{m.ayo.yourMove} · vs stall-holder bot</p>
+    <GameEntry
+      title={m.ayo.title}
+      blurb={`${m.ayo.yourMove} · carved board vs stall-holder bot`}
+      felt="pn-felt-ayo"
+      backTo="/"
+    >
       <div className="pn-table pn-felt-ayo">
         <div className="pn-label">
           Stores · You {game.stores[0]} — Opp {game.stores[1]} ·{' '}
@@ -95,6 +99,6 @@ function AyoPage() {
           )}
         </div>
       </div>
-    </div>
+    </GameEntry>
   )
 }

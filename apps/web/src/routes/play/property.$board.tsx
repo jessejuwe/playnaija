@@ -10,6 +10,7 @@ import {
   type PropertyGame,
 } from '@playnaija/rules-property'
 import { Button } from '@playnaija/ui'
+import { GameEntry } from '#/components/GameEntry'
 import { useI18n } from '#/lib/i18n'
 import { playSlap } from '#/lib/sound'
 
@@ -63,12 +64,16 @@ function PropertyPage() {
   const tile = game.tiles[turn.position]
   const owned = Object.entries(game.ownership).filter(([, o]) => o.ownerId === 'you')
 
+  const boardTitle =
+    boardId === 'lagos' ? m.property.lagos : boardId === 'abuja' ? m.property.abuja : m.property.ph
+
   return (
-    <div style={{ display: 'grid', gap: '1rem' }}>
-      <h1 className="pn-title">
-        {m.property.title} ·{' '}
-        {boardId === 'lagos' ? m.property.lagos : boardId === 'abuja' ? m.property.abuja : m.property.ph}
-      </h1>
+    <GameEntry
+      title={`${m.property.title} · ${boardTitle}`}
+      blurb="Original property run — ₦ plots, Panti, slang Chance. Not Monopoly™."
+      felt="pn-felt-property"
+      backTo="/"
+    >
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {(['lagos', 'abuja', 'ph'] as BoardId[]).map((b) => (
           <Link key={b} to="/play/property/$board" params={{ board: b }}>
@@ -124,6 +129,6 @@ function PropertyPage() {
         </ul>
         {game.winnerId && <strong>Winner: {game.winnerId === 'you' ? 'You' : 'Landlord'}</strong>}
       </div>
-    </div>
+    </GameEntry>
   )
 }
