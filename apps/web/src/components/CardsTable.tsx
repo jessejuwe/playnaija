@@ -63,7 +63,8 @@ export function CardsTable({
 
   const you = state.players[0]!
   const opp = state.players[1]!
-  const legal = legalMoves(state, 'you')
+  const legal = useMemo(() => legalMoves(state, 'you'), [state])
+  const legalIds = useMemo(() => new Set(legal.map((c) => c.id)), [legal])
   const yourTurn = state.players[state.currentPlayer]?.id === 'you' && !state.winnerId
   const top = state.discard[state.discard.length - 1]!
   const callShape = state.requiredShape ?? (top.shape === 'wild' ? wildShape : top.shape)
@@ -284,7 +285,7 @@ export function CardsTable({
         aria-label="Your hand — drag legal cards to discard, or tap"
       >
         {you.hand.map((c, i) => {
-          const ok = yourTurn && legal.some((l) => l.id === c.id)
+          const ok = yourTurn && legalIds.has(c.id)
           const isGhost = drag?.cardId === c.id && drag.active
           const mid = (you.hand.length - 1) / 2
           const fanI = i - mid
@@ -315,8 +316,7 @@ export function CardsTable({
         <div
           className={`pn-drag-layer ${drag.active ? 'is-active' : 'is-snap'}`}
           style={{
-            left: drag.x,
-            top: drag.y,
+            transform: `translate3d(${drag.x}px, ${drag.y}px, 0)`,
             width: drag.width,
             height: drag.height,
           }}

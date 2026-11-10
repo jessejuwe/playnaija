@@ -1,9 +1,9 @@
-/** Register SW and force update so stale shell caches (old `/` home) get dropped. */
+/** Register SW after idle — avoid competing with first paint / soft-nav. */
 export function registerServiceWorker() {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return
   if (import.meta.env.DEV) return
 
-  window.addEventListener('load', () => {
+  const boot = () => {
     // Drop legacy HTML shell caches that pinned the pre-Whot `/` layout.
     void caches.keys().then((keys) =>
       Promise.all(
@@ -16,7 +16,18 @@ export function registerServiceWorker() {
     void navigator.serviceWorker
       .register('/sw.js')
       .then((reg) => {
-        void reg.update()
+        // Debounce update checks — not on every focus thrash.
+        let last = 0
+        const maybeUpdate = () => {
+          const now = Date.now()
+          if (now - last < 60_000) return
+          last = now
+          void reg.update()
+        }
+        maybeUpdate()
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') maybeUpdate()
+        })
         if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING')
         reg.addEventListener('updatefound', () => {
           const sw = reg.installing
@@ -33,10 +44,22 @@ export function registerServiceWorker() {
       })
 
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      // New SW claimed — reload once so soft-nav uses the fresh shell.
       if (sessionStorage.getItem('pn-sw-reloaded') === '1') return
       sessionStorage.setItem('pn-sw-reloaded', '1')
       window.location.reload()
     })
-  })
+  }
+
+  const schedule = () => {
+    const ric = (
+      window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+      }
+    ).requestIdleCallback
+    if (typeof ric === 'function') ric(boot, { timeout: 3500 })
+    else window.setTimeout(boot, 1800)
+  }
+
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
 }

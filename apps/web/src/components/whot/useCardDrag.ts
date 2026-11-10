@@ -40,6 +40,7 @@ export function useCardDrag({
 }) {
   const [drag, setDrag] = useState<CardDragState | null>(null)
   const [overDrop, setOverDrop] = useState(false)
+  const overRef = useRef(false)
   const session = useRef<{
     cardId: string
     pointerId: number
@@ -51,27 +52,50 @@ export function useCardDrag({
     height: number
     moved: boolean
     el: HTMLElement
+    zoneRect: DOMRect | null
+    raf: number
+    nextX: number
+    nextY: number
   } | null>(null)
 
   const clear = useCallback(() => {
+    const s = session.current
+    if (s?.raf) cancelAnimationFrame(s.raf)
     session.current = null
+    overRef.current = false
     setDrag(null)
     setOverDrop(false)
   }, [])
 
-  const updateOver = useCallback(
+  const hitTest = useCallback(
     (clientX: number, clientY: number) => {
+      const s = session.current
       const zone = dropZoneRef.current
-      if (!zone) {
-        setOverDrop(false)
-        return false
-      }
-      const hit = pointInRect(clientX, clientY, zone.getBoundingClientRect(), 18)
-      setOverDrop(hit)
-      return hit
+      if (!zone) return false
+      const rect = s?.zoneRect ?? zone.getBoundingClientRect()
+      return pointInRect(clientX, clientY, rect, 18)
     },
     [dropZoneRef],
   )
+
+  const flushMove = useCallback(() => {
+    const s = session.current
+    if (!s) return
+    s.raf = 0
+    setDrag({
+      cardId: s.cardId,
+      x: s.nextX,
+      y: s.nextY,
+      width: s.width,
+      height: s.height,
+      active: true,
+    })
+    const hit = hitTest(s.nextX + s.offsetX, s.nextY + s.offsetY)
+    if (hit !== overRef.current) {
+      overRef.current = hit
+      setOverDrop(hit)
+    }
+  }, [hitTest])
 
   const onPointerDown = useCallback(
     (cardId: string, e: React.PointerEvent<HTMLElement>) => {
@@ -90,6 +114,10 @@ export function useCardDrag({
         height: rect.height,
         moved: false,
         el,
+        zoneRect: dropZoneRef.current?.getBoundingClientRect() ?? null,
+        raf: 0,
+        nextX: rect.left,
+        nextY: rect.top,
       }
       try {
         el.setPointerCapture(e.pointerId)
@@ -97,7 +125,7 @@ export function useCardDrag({
         /* ignore */
       }
     },
-    [enabled],
+    [dropZoneRef, enabled],
   )
 
   const onPointerMove = useCallback(
@@ -108,29 +136,25 @@ export function useCardDrag({
       const dy = e.clientY - s.startY
       if (!s.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return
       s.moved = true
-      const x = e.clientX - s.offsetX
-      const y = e.clientY - s.offsetY
-      setDrag({
-        cardId: s.cardId,
-        x,
-        y,
-        width: s.width,
-        height: s.height,
-        active: true,
-      })
-      updateOver(e.clientX, e.clientY)
+      s.nextX = e.clientX - s.offsetX
+      s.nextY = e.clientY - s.offsetY
+      if (!s.raf) s.raf = requestAnimationFrame(flushMove)
       e.preventDefault()
     },
-    [updateOver],
+    [flushMove],
   )
 
   const onPointerUp = useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
       const s = session.current
       if (!s || s.pointerId !== e.pointerId) return
+      if (s.raf) {
+        cancelAnimationFrame(s.raf)
+        s.raf = 0
+      }
       const cardId = s.cardId
       const moved = s.moved
-      const hit = moved ? updateOver(e.clientX, e.clientY) : false
+      const hit = moved ? hitTest(e.clientX, e.clientY) : false
       try {
         s.el.releasePointerCapture(e.pointerId)
       } catch {
@@ -149,17 +173,23 @@ export function useCardDrag({
         return
       }
 
-      // Reject — brief hold of position then clear (CSS handles snap look)
       if (!prefersReducedMotion()) {
-        setDrag((d) => (d ? { ...d, active: false } : null))
+        setDrag({
+          cardId,
+          x: s.nextX,
+          y: s.nextY,
+          width: s.width,
+          height: s.height,
+          active: false,
+        })
         onReject()
-        window.setTimeout(clear, 160)
+        window.setTimeout(clear, 120)
       } else {
         onReject()
         clear()
       }
     },
-    [clear, onDropPlay, onReject, onTapPlay, updateOver],
+    [clear, hitTest, onDropPlay, onReject, onTapPlay],
   )
 
   const onPointerCancel = useCallback(

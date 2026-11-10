@@ -1,7 +1,8 @@
+import { memo } from 'react'
 import type { Card } from '@playnaija/rules-cards'
 import { ShapeGlyph, specialLabel } from './ShapeGlyph'
 
-export function WhotCardFace({
+function WhotCardFaceImpl({
   card,
   raised,
   legal,
@@ -29,8 +30,8 @@ export function WhotCardFace({
   onPointerCancel?: (e: React.PointerEvent<HTMLButtonElement>) => void
 }) {
   const label = specialLabel(card.special)
-  const w = compact ? 60 : 76
-  const h = compact ? 84 : 108
+  const w = compact ? 60 : 74
+  const h = compact ? 84 : 104
   const canDrag = Boolean(legal && !disabled && onPointerDown)
 
   return (
@@ -54,8 +55,6 @@ export function WhotCardFace({
         canDrag ? ' — drag to discard or tap to play' : ''
       }`}
       onClick={(e) => {
-        // Tap-to-play is handled via pointer up when not dragged;
-        // keep onClick as mobile fallback when drag handlers absent.
         if (!onPointerDown) onClick?.()
         else e.preventDefault()
       }}
@@ -69,7 +68,7 @@ export function WhotCardFace({
         <ShapeGlyph shape={card.shape} size={12} />
       </span>
       <span className="pn-whot-center">
-        <ShapeGlyph shape={card.shape} size={compact ? 28 : 40} />
+        <ShapeGlyph shape={card.shape} size={compact ? 28 : 38} />
         <strong>{card.number}</strong>
       </span>
       <span className="pn-whot-corner br">
@@ -81,7 +80,9 @@ export function WhotCardFace({
   )
 }
 
-export function WhotCardBack({ count }: { count?: number }) {
+export const WhotCardFace = memo(WhotCardFaceImpl)
+
+export const WhotCardBack = memo(function WhotCardBack({ count }: { count?: number }) {
   return (
     <div className="pn-whot-back" aria-label={count != null ? `${count} left in market` : 'Draw pile'}>
       <div className="pn-whot-back-pattern" />
@@ -89,4 +90,4 @@ export function WhotCardBack({ count }: { count?: number }) {
       {count != null && <span className="pn-whot-pile-count">{count} left</span>}
     </div>
   )
-}
+})
