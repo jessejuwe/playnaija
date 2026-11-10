@@ -83,12 +83,7 @@ function HomePage() {
         <span className="pn-live-tag">{m.home.friendsTag}</span>
         <strong className="pn-title">{m.home.live}</strong>
         <p className="pn-muted">{m.home.liveBlurb}</p>
-        <Link
-          to="/lobby"
-          search={{ code: undefined }}
-          className="pn-btn pn-btn-ghost"
-          preload="intent"
-        >
+        <Link to="/lobby" className="pn-btn pn-btn-ghost" preload="intent">
           {m.home.openLobby}
         </Link>
       </section>
@@ -137,12 +132,7 @@ function HomePage() {
             <strong>{m.home.hub}</strong>
             <span className="pn-muted">{m.home.moreBlurb}</span>
           </Link>
-          <Link
-            className="pn-hub-tile"
-            to="/shop"
-            search={{ verify: undefined }}
-            preload="intent"
-          >
+          <Link className="pn-hub-tile" to="/shop" preload="intent">
             <span className="pn-hub-glyph" data-shape="triangle" />
             <strong>{m.shop.title}</strong>
             <span className="pn-muted">{m.shop.pass}</span>

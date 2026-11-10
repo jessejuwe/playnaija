@@ -23,10 +23,10 @@ export default function AppHeader() {
         <Link to="/hub" preload="intent">
           {m.home.hub}
         </Link>
-        <Link to="/lobby" search={{ code: undefined }} preload="intent">
+        <Link to="/lobby" preload="intent">
           {m.lobby.title}
         </Link>
-        <Link to="/shop" search={{ verify: undefined }} preload="intent">
+        <Link to="/shop" preload="intent">
           {m.shop.title}
         </Link>
         <button

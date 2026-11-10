@@ -4,10 +4,16 @@ import { useEffect, useMemo, useState } from 'react'
 import { useI18n } from '#/lib/i18n'
 import { roomInviteLink, whatsappShare } from '#/lib/share'
 
+export type LobbySearch = {
+  code?: string
+}
+
 export const Route = createFileRoute('/lobby')({
-  validateSearch: (s: Record<string, unknown>) => ({
-    code: typeof s.code === 'string' ? s.code : undefined,
-  }),
+  // Omit absent keys so Link search stays optional (passing `code: undefined` threw on soft-nav).
+  validateSearch: (s: Record<string, unknown>): LobbySearch => {
+    if (typeof s.code === 'string' && s.code.length > 0) return { code: s.code }
+    return {}
+  },
   component: LobbyPage,
 })
 

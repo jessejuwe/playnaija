@@ -10,10 +10,15 @@ import {
   verifyCheckout,
 } from '#/server/shop'
 
+export type ShopSearch = {
+  verify?: string
+}
+
 export const Route = createFileRoute('/shop')({
-  validateSearch: (s: Record<string, unknown>) => ({
-    verify: typeof s.verify === 'string' ? s.verify : undefined,
-  }),
+  validateSearch: (s: Record<string, unknown>): ShopSearch => {
+    if (typeof s.verify === 'string' && s.verify.length > 0) return { verify: s.verify }
+    return {}
+  },
   loader: async () => ({
     items: await listShop(),
     orders: await listOrders(),
@@ -58,7 +63,7 @@ function ShopPage() {
         setNote('Payment not confirmed yet. If you were charged, refresh in a moment.')
       }
       setBusy(null)
-      void navigate({ to: '/shop', search: { verify: undefined }, replace: true })
+      void navigate({ to: '/shop', search: {}, replace: true })
     })()
     return () => {
       cancelled = true
