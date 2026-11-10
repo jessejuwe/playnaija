@@ -604,9 +604,9 @@ a {
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  gap: 1.25rem;
-  padding: 0.5rem 0 0.25rem;
-  min-height: 120px;
+  gap: 1.1rem;
+  padding: 0.65rem 0 0.35rem;
+  min-height: 148px;
 }
 
 .pn-pile {
@@ -614,10 +614,84 @@ a {
   border: none;
   padding: 0;
   cursor: pointer;
+  position: relative;
 }
 
 .pn-pile:disabled {
   cursor: default;
+  opacity: 0.7;
+}
+
+.pn-pile-market {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  min-width: 88px;
+  min-height: 120px;
+  touch-action: manipulation;
+}
+
+.pn-pile-hint {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  max-width: 5.5rem;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.pn-drop-zone {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  min-width: 112px;
+  min-height: 132px;
+  padding: 0.55rem 0.7rem 0.45rem;
+  border-radius: 1rem;
+  border: 2px dashed color-mix(in srgb, var(--pn-aso-oke-cream) 22%, transparent);
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    box-shadow 140ms ease,
+    transform 140ms ease;
+}
+
+.pn-drop-zone.is-armed {
+  border-color: var(--pn-ankara-orange);
+  background: color-mix(in srgb, var(--pn-ankara-orange) 12%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pn-ankara-orange) 28%, transparent);
+}
+
+.pn-drop-zone.is-over {
+  border-style: solid;
+  background: color-mix(in srgb, var(--pn-ankara-orange) 28%, transparent);
+  transform: scale(1.04);
+}
+
+.pn-drop-zone.is-reject {
+  border-color: #e5322d;
+  background: color-mix(in srgb, #e5322d 18%, transparent);
+  animation: pn-shake 220ms ease;
+}
+
+.pn-drop-hint {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.pn-felt.is-dragging-card .pn-hand-fan .pn-whot-card.is-legal:not(.is-ghost) {
+  outline-width: 4px;
+  box-shadow: 0 0 0 2px var(--pn-ankara-orange), 3px 3px 0 var(--pn-ink);
+}
+
+.pn-felt.is-reject .pn-hand-fan {
+  animation: pn-shake 220ms ease;
 }
 
 .pn-turn-row {
@@ -669,16 +743,65 @@ a {
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  gap: 0.35rem;
-  flex-wrap: wrap;
-  padding: 0.35rem 0 0.15rem;
-  min-height: 110px;
+  gap: 0;
+  flex-wrap: nowrap;
+  padding: 0.55rem 0.15rem 0.35rem;
+  min-height: 128px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+
+.pn-hand-slot {
+  flex: 0 0 auto;
+  margin-left: -16px;
+  transform: rotate(calc(var(--fan-i, 0) * 3.2deg)) translateY(calc(var(--fan-i, 0) * var(--fan-i, 0) * 1.4px));
+  transform-origin: 50% 120%;
+  transition: transform 160ms ease;
+}
+
+.pn-hand-slot:first-child {
+  margin-left: 0;
+}
+
+.pn-hand-slot:has(.is-raised) {
+  transform: rotate(calc(var(--fan-i, 0) * 3.2deg))
+    translateY(calc(var(--fan-i, 0) * var(--fan-i, 0) * 1.4px - 14px));
 }
 
 .pn-market-cta {
   display: grid;
   gap: 0.35rem;
   margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  padding-top: 0.25rem;
+}
+
+.pn-drag-tip {
+  margin: 0;
+  text-align: center;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.pn-drag-layer {
+  position: fixed;
+  z-index: 80;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.35));
+}
+
+.pn-drag-layer.is-active .pn-whot-card {
+  transform: scale(1.08) rotate(-4deg);
+  outline: 4px solid var(--pn-ankara-orange);
+  outline-offset: 2px;
+}
+
+.pn-drag-layer.is-snap .pn-whot-card {
+  transition: transform 160ms ease, opacity 160ms ease;
+  transform: scale(0.92);
+  opacity: 0.35;
 }
 
 .pn-felt-footer {
@@ -694,30 +817,50 @@ a {
   position: relative;
   flex-shrink: 0;
   border: 2px solid var(--pn-ink);
-  border-radius: 0.55rem;
+  border-radius: 0.65rem;
   background: var(--pn-aso-oke-cream);
   color: var(--pn-ink);
   box-shadow: 2px 2px 0 var(--pn-ink);
   cursor: pointer;
   padding: 0;
   overflow: hidden;
-  transition: transform 120ms ease, opacity 120ms ease;
+  transition: transform 140ms ease, opacity 140ms ease, box-shadow 140ms ease;
   animation: pn-deal-slap 280ms ease both;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pn-whot-card.is-draggable {
+  cursor: grab;
+}
+
+.pn-whot-card.is-draggable:active,
+.pn-whot-card.is-dragging {
+  cursor: grabbing;
 }
 
 .pn-whot-card.is-legal {
   outline: 3px solid var(--pn-ankara-orange);
-  outline-offset: 1px;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pn-ankara-orange) 50%, transparent), 3px 3px 0 var(--pn-ink);
 }
 
 .pn-whot-card.is-raised {
-  transform: translateY(-10px);
+  /* fan slot owns the lift */
+}
+
+.pn-whot-card.is-ghost {
+  opacity: 0.28;
+  box-shadow: none;
+  outline-color: color-mix(in srgb, var(--pn-ankara-orange) 45%, transparent);
 }
 
 .pn-whot-card.is-disabled:not(.is-legal) {
-  opacity: 0.42;
+  opacity: 0.38;
   cursor: not-allowed;
   box-shadow: none;
+  touch-action: manipulation;
 }
 
 .pn-whot-corner {
@@ -775,10 +918,10 @@ a {
 
 .pn-whot-back {
   position: relative;
-  width: 68px;
-  height: 96px;
+  width: 76px;
+  height: 108px;
   border: 2px solid var(--pn-ink);
-  border-radius: 0.55rem;
+  border-radius: 0.65rem;
   overflow: hidden;
   box-shadow: 2px 2px 0 var(--pn-ink);
   background: #1a1850;
@@ -827,11 +970,40 @@ a {
 .pn-special-banner {
   position: absolute;
   left: 50%;
-  top: 42%;
+  top: 38%;
   transform: translate(-50%, -50%);
-  z-index: 5;
-  min-width: 60%;
-  font-size: 1.15rem;
+  z-index: 60;
+  min-width: 64%;
+  font-size: clamp(1.1rem, 4vw, 1.45rem);
   pointer-events: none;
+  padding: 0.55rem 0.85rem;
+}
+
+.pn-enter-btn,
+.pn-market-btn {
+  min-height: 3.25rem;
+}
+
+.pn-market-btn:disabled {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-hand-slot,
+  .pn-drop-zone,
+  .pn-drag-layer.is-snap .pn-whot-card,
+  .pn-whot-card {
+    transition: none;
+  }
+  .pn-drop-zone.is-over {
+    transform: none;
+  }
+  .pn-drag-layer.is-active .pn-whot-card {
+    transform: none;
+  }
+  .pn-drop-zone.is-reject,
+  .pn-felt.is-reject .pn-hand-fan {
+    animation: none;
+  }
 }
 
