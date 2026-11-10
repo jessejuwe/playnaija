@@ -10,7 +10,7 @@ export default function Header() {
 
   return (
     <header className="pn-nav pn-grain">
-      <Link to="/">
+      <Link to="/" aria-label="PlayNaija home">
         <BrandMark size="sm" />
       </Link>
       <nav className="pn-nav-links" aria-label="Primary">

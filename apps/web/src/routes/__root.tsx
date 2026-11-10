@@ -1,7 +1,9 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import Footer from '../components/Footer'
 import Header from '../components/Header'
 import { I18nProvider } from '../lib/i18n'
+import { registerServiceWorker } from '../lib/pwa'
 import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
@@ -12,6 +14,9 @@ export const Route = createRootRoute({
       { title: 'PlayNaija — Nigerian game hub' },
       { name: 'theme-color', content: '#14123A' },
       { name: 'description', content: 'PlayNaija — Whot-style cards, Estate Run, Ayo, and Snooker with Lagos After Dark energy.' },
+      { name: 'mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
@@ -39,11 +44,18 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  useEffect(() => {
+    registerServiceWorker()
+  }, [])
+
   return (
     <I18nProvider>
+      <a className="pn-skip" href="#main">
+        Skip to content
+      </a>
       <div className="pn-shell">
         <Header />
-        <main className="pn-main">
+        <main id="main" className="pn-main" tabIndex={-1}>
           <Outlet />
         </main>
         <Footer />

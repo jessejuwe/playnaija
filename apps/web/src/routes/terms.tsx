@@ -14,6 +14,14 @@ export const Route = createFileRoute('/terms')({
         Estate Run is an original property-trading game and is not affiliated with Monopoly™ or
         Hasbro. Game rules packages may change for balance; UI strings come from i18n catalogs.
       </p>
+      <p>
+        Soft-launch builds may use in-memory leaderboards and mock checkout. Production features
+        (Supabase persistence, Paystack, PartyServer) activate when env vars are configured.
+      </p>
+      <p>
+        By using PlayNaija you agree to play fair, not harass others, and not reverse-engineer for
+        cheating daily verify.
+      </p>
     </article>
   ),
 })

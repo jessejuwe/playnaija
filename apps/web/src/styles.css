@@ -171,6 +171,35 @@ a {
   opacity: 0.85;
 }
 
+.pn-skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--pn-ankara-orange);
+  color: var(--pn-ink);
+  font-family: var(--font-display);
+  border: var(--pn-outline);
+}
+
+.pn-skip:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pn-gold);
+  outline-offset: 2px;
+}
+
+.pn-btn:disabled,
+.pn-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+
 .pn-table {
   border: var(--pn-outline);
   border-radius: 1.25rem;
