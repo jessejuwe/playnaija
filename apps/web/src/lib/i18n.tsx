@@ -27,7 +27,7 @@ export function localeLabel(locale: Locale): string {
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>('pcm')
+  const [locale, setLocale] = useState<Locale>('en')
   const value = useMemo(
     () => ({ locale, setLocale, m: catalog(locale), locales: listLocales() }),
     [locale],

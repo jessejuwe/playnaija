@@ -17,10 +17,23 @@
   src: local("DM Sans"), local("Segoe UI");
 }
 
+:root {
+  --pn-nav-bar-h: 3.25rem;
+  --pn-safe-top: env(safe-area-inset-top, 0px);
+  --pn-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --pn-safe-left: env(safe-area-inset-left, 0px);
+  --pn-safe-right: env(safe-area-inset-right, 0px);
+}
+
 html,
 body,
 #app {
   min-height: 100%;
+}
+
+html {
+  /* iOS standalone / PWA: keep address-bar chrome from bouncing the fixed header away */
+  overscroll-behavior-y: none;
 }
 
 body {
@@ -28,6 +41,7 @@ body {
   background: var(--pn-indigo-night);
   color: var(--pn-aso-oke-cream);
   font-family: var(--font-body);
+  overscroll-behavior-y: none;
 }
 
 a {
@@ -37,15 +51,20 @@ a {
 
 .pn-shell {
   min-height: 100dvh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
+  /* Content clears fixed AppHeader (bar + notch/status safe area) */
+  padding-top: calc(var(--pn-nav-bar-h) + var(--pn-safe-top));
+  padding-left: var(--pn-safe-left);
+  padding-right: var(--pn-safe-right);
 }
 
 .pn-main {
   flex: 1;
   width: min(960px, 100%);
   margin: 0 auto;
-  padding: 1rem 1rem 3.25rem;
+  padding: 1rem 1rem calc(3.25rem + var(--pn-safe-bottom));
 }
 
 .pn-main:focus {
@@ -153,11 +172,19 @@ a {
 }
 
 .pn-nav {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 40;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  /* Extend under status bar / notch in iOS standalone + cover with night fill */
+  padding-top: var(--pn-safe-top);
+  padding-left: var(--pn-safe-left);
+  padding-right: var(--pn-safe-right);
   border-bottom: 3px solid var(--pn-ink);
-  background: color-mix(in srgb, var(--pn-indigo-night) 92%, black);
+  background: color-mix(in srgb, var(--pn-indigo-night) 96%, black);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .pn-nav-bar {
@@ -166,7 +193,8 @@ a {
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.55rem 0.75rem;
-  min-height: 3.25rem;
+  min-height: var(--pn-nav-bar-h);
+  box-sizing: border-box;
 }
 
 .pn-nav-brand {
@@ -291,8 +319,8 @@ a {
   padding: 0;
   position: fixed;
   inset: 0;
-  top: 3.25rem;
-  z-index: 35;
+  top: calc(var(--pn-nav-bar-h) + var(--pn-safe-top));
+  z-index: 45;
   background: rgba(13, 11, 36, 0.45);
   cursor: pointer;
 }
@@ -1100,32 +1128,96 @@ a.pn-btn {
 
 .pn-hand-fan {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: flex-end;
   gap: 0;
   flex-wrap: nowrap;
-  padding: 0.35rem 0.1rem 0.2rem;
-  min-height: 118px;
+  padding: 0.55rem 0.2rem 0.25rem;
+  min-height: 122px;
+  max-width: 100%;
   overflow-x: auto;
+  overflow-y: visible;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.pn-hand-cluster {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  flex: 0 0 auto;
+  margin-left: 0.35rem;
+  padding-top: 1.15rem;
+  scroll-snap-align: start;
+}
+
+.pn-hand-cluster:first-child {
+  margin-left: 0;
+}
+
+.pn-hand-cluster.is-peek {
+  z-index: 20;
+}
+
+.pn-hand-peek {
+  appearance: none;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  min-height: 1.1rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--pn-aso-oke-cream) 28%, transparent);
+  background: color-mix(in srgb, var(--pn-indigo-night) 75%, black);
+  color: var(--pn-aso-oke-cream);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  opacity: 0.85;
+}
+
+.pn-hand-cluster.is-peek .pn-hand-peek {
+  border-color: var(--pn-ankara-orange);
+  color: var(--pn-ankara-orange);
+  opacity: 1;
 }
 
 .pn-hand-slot {
   flex: 0 0 auto;
-  margin-left: -16px;
-  transform: rotate(calc(var(--fan-i, 0) * 3.2deg)) translateY(calc(var(--fan-i, 0) * var(--fan-i, 0) * 1.4px));
+  margin-left: calc(var(--fan-overlap, 16px) * -1);
+  transform: rotate(calc(var(--fan-i, 0) * var(--fan-rot, 2.2deg)))
+    translateY(calc(var(--fan-i, 0) * var(--fan-i, 0) * 1.1px));
   transform-origin: 50% 120%;
-  transition: transform 160ms ease;
+  transition: transform 160ms ease, margin-left 160ms ease;
 }
 
 .pn-hand-slot:first-child {
   margin-left: 0;
 }
 
+.pn-hand-cluster.is-peek .pn-hand-slot {
+  margin-left: calc(var(--fan-peek-overlap, 8px) * -1);
+}
+
+.pn-hand-cluster.is-peek .pn-hand-slot:first-child {
+  margin-left: 0;
+}
+
 .pn-hand-slot:has(.is-raised) {
-  transform: rotate(calc(var(--fan-i, 0) * 3.2deg))
-    translateY(calc(var(--fan-i, 0) * var(--fan-i, 0) * 1.4px - 14px));
+  transform: rotate(calc(var(--fan-i, 0) * var(--fan-rot, 2.2deg)))
+    translateY(calc(var(--fan-i, 0) * var(--fan-i, 0) * 1.1px - 14px));
+}
+
+.pn-hand-slot.is-peeked .pn-whot-card {
+  outline: 2px solid color-mix(in srgb, var(--pn-gold) 55%, transparent);
 }
 
 .pn-thumb-cta {

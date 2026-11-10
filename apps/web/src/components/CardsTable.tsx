@@ -59,6 +59,7 @@ export function CardsTable({
   const [eventText, setEventText] = useState<string | null>(null)
   const [eventAccent, setEventAccent] = useState<'you' | 'opp' | 'special' | null>(null)
   const [turnLeft, setTurnLeft] = useState(1)
+  const [peekCluster, setPeekCluster] = useState<number | null>(null)
   const finishedRef = useRef(false)
   const dropZoneRef = useRef<HTMLDivElement>(null)
   const wildShapeRef = useRef(wildShape)
@@ -71,6 +72,7 @@ export function CardsTable({
     finishedRef.current = false
     setEventText(null)
     setEventAccent(null)
+    setPeekCluster(null)
     setState(createGame(players, seed))
   }, [seed, players])
 
@@ -81,6 +83,37 @@ export function CardsTable({
   const yourTurn = state.players[state.currentPlayer]?.id === 'you' && !state.winnerId
   const top = state.discard[state.discard.length - 1]!
   const callShape = state.requiredShape ?? (top.shape === 'wild' ? wildShape : top.shape)
+
+  // Compress fan like a real hand — overlap grows with count; peek one cluster at a time.
+  const handN = you.hand.length
+  const handFanStyle = useMemo(() => {
+    const cardW = 74
+    const target = 300
+    const overlap =
+      handN <= 1
+        ? 0
+        : Math.max(14, Math.min(cardW - 18, Math.ceil((handN * cardW - target) / (handN - 1))))
+    const rot = handN <= 6 ? 2.6 : Math.max(0.8, 2.6 - (handN - 6) * 0.18)
+    return {
+      '--fan-n': handN,
+      '--fan-overlap': `${overlap}px`,
+      '--fan-peek-overlap': `${Math.max(6, Math.round(overlap * 0.35))}px`,
+      '--fan-rot': `${rot}deg`,
+    } as CSSProperties
+  }, [handN])
+
+  const handClusters = useMemo(() => {
+    const size = handN > 10 ? 4 : handN > 7 ? 5 : handN
+    const groups: { start: number; cards: typeof you.hand }[] = []
+    for (let i = 0; i < handN; i += size || 1) {
+      groups.push({ start: i, cards: you.hand.slice(i, i + (size || 1)) })
+    }
+    return groups
+  }, [you.hand, handN])
+
+  useEffect(() => {
+    setPeekCluster(null)
+  }, [handN])
 
   // Soft turn timer bar — resets each time it becomes your turn.
   useEffect(() => {
@@ -339,33 +372,72 @@ export function CardsTable({
         </div>
 
         <div
-          className="pn-hand-fan"
-          style={{ '--fan-n': you.hand.length } as CSSProperties}
-          aria-label="Your hand — drag legal cards to discard, or tap"
+          className={`pn-hand-fan ${handN > 7 ? 'is-dense' : ''}`}
+          style={handFanStyle}
+          aria-label="Your hand — drag legal cards to discard, or tap. Peek a stack to fan it open."
         >
-          {you.hand.map((c, i) => {
-            const ok = yourTurn && legalIds.has(c.id)
-            const isGhost = drag?.cardId === c.id && drag.active
-            const mid = (you.hand.length - 1) / 2
-            const fanI = i - mid
+          {handClusters.map((cluster, ci) => {
+            const peeked = peekCluster === ci
+            const showPeek = handN > 7
+            const mid = (handN - 1) / 2
             return (
               <div
-                key={c.id}
-                className="pn-hand-slot"
-                style={{ '--fan-i': fanI, zIndex: ok ? 40 + i : 10 + i } as CSSProperties}
+                key={`cluster-${ci}-${cluster.cards[0]?.id ?? ci}`}
+                className={`pn-hand-cluster ${peeked ? 'is-peek' : ''}`}
               >
-                <WhotCardFace
-                  card={c}
-                  legal={ok}
-                  raised={ok && !dragging}
-                  disabled={!ok}
-                  ghost={isGhost}
-                  onPointerDown={ok ? (e) => onPointerDown(c.id, e) : undefined}
-                  onPointerMove={ok ? onPointerMove : undefined}
-                  onPointerUp={ok ? onPointerUp : undefined}
-                  onPointerCancel={ok ? onPointerCancel : undefined}
-                  onClick={() => playYourCard(c.id)}
-                />
+                {showPeek && (
+                  <button
+                    type="button"
+                    className="pn-hand-peek"
+                    aria-pressed={peeked}
+                    aria-label={
+                      peeked
+                        ? `Collapse cards ${cluster.start + 1}–${cluster.start + cluster.cards.length}`
+                        : `Peek cards ${cluster.start + 1}–${cluster.start + cluster.cards.length}`
+                    }
+                    onClick={() => setPeekCluster((p) => (p === ci ? null : ci))}
+                  >
+                    {peeked ? 'close' : `${cluster.start + 1}–${cluster.start + cluster.cards.length}`}
+                  </button>
+                )}
+                {cluster.cards.map((c, localI) => {
+                  const i = cluster.start + localI
+                  const ok = yourTurn && legalIds.has(c.id)
+                  const isGhost = drag?.cardId === c.id && drag.active
+                  const fanI = i - mid
+                  return (
+                    <div
+                      key={c.id}
+                      className={`pn-hand-slot ${peeked ? 'is-peeked' : ''}`}
+                      style={
+                        {
+                          '--fan-i': fanI,
+                          zIndex: peeked ? 50 + localI : ok ? 40 + i : 10 + i,
+                        } as CSSProperties
+                      }
+                    >
+                      <WhotCardFace
+                        card={c}
+                        legal={ok}
+                        raised={(ok && !dragging) || peeked}
+                        /* Keep non-legal tappable when dense so a stack tap can peek */
+                        disabled={!ok && !showPeek}
+                        ghost={isGhost}
+                        onPointerDown={ok ? (e) => onPointerDown(c.id, e) : undefined}
+                        onPointerMove={ok ? onPointerMove : undefined}
+                        onPointerUp={ok ? onPointerUp : undefined}
+                        onPointerCancel={ok ? onPointerCancel : undefined}
+                        onClick={() => {
+                          if (ok) {
+                            playYourCard(c.id)
+                            return
+                          }
+                          if (showPeek) setPeekCluster((p) => (p === ci ? null : ci))
+                        }}
+                      />
+                    </div>
+                  )
+                })}
               </div>
             )
           })}
